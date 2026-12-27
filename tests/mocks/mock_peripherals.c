@@ -5,7 +5,9 @@
 GPIO_TypeDef MOCK_GPIOA = { 1U };
 GPIO_TypeDef MOCK_GPIOE = { 2U };
 GPIO_TypeDef MOCK_GPIOG = { 3U };
+ADC_TypeDef MOCK_ADC1 = { 1U };
 
+ADC_HandleTypeDef hadc1 = { .Instance = ADC1, .State = 0U };
 UART_HandleTypeDef huart1 = { .gState = HAL_UART_STATE_READY };
 I2C_HandleTypeDef hi2c3 = { .instance = 3U };
 
@@ -15,14 +17,7 @@ void MockPeripherals_Reset(void)
 {
     memset(&mock_hw, 0, sizeof(mock_hw));
 
-    mock_hw.gas_init_ok = true;
-    mock_hw.gas_read_ok = true;
-    mock_hw.gas_adc_raw = 1000U;
-    mock_hw.mq6_adc_mv = 805U;
-    mock_hw.mq6_sensor_mv = 1610U;
-    mock_hw.mq6_ppm = 500.0f;
-    mock_hw.mq6_valid = true;
-    mock_hw.mq6_over_range = false;
+    mock_hw.adc_dma_start_ok = true;
 
     mock_hw.rtc_ready = true;
     mock_hw.rtc_read_ok = true;
@@ -36,7 +31,22 @@ void MockPeripherals_Reset(void)
     mock_hw.rc522_init_ok = true;
     mock_hw.rc522_conn_ok = true;
 
+    hadc1.Instance = ADC1;
+    hadc1.State = 0U;
     huart1.gState = HAL_UART_STATE_READY;
+}
+
+void MockPeripherals_FeedAdc(uint16_t raw_sample)
+{
+    if (!mock_hw.adc_dma_running || mock_hw.adc_dma_buf == NULL || mock_hw.adc_dma_len == 0U) {
+        return;
+    }
+
+    for (uint32_t i = 0U; i < mock_hw.adc_dma_len; i++) {
+        mock_hw.adc_dma_buf[i] = raw_sample;
+    }
+
+    HAL_ADC_ConvCpltCallback(&hadc1);
 }
 
 GPIO_PinState HAL_GPIO_ReadPin(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin)
@@ -95,33 +105,28 @@ HAL_StatusTypeDef HAL_UART_Transmit(UART_HandleTypeDef *huart,
     return HAL_OK;
 }
 
-bool GasSensor_Init(void)
+HAL_StatusTypeDef HAL_ADC_Start_DMA(ADC_HandleTypeDef *hadc,
+                                    uint32_t *pData,
+                                    uint32_t Length)
 {
-    return mock_hw.gas_init_ok;
+    (void)hadc;
+    mock_hw.adc_dma_start_count++;
+    if (!mock_hw.adc_dma_start_ok || pData == NULL || Length == 0U) {
+        mock_hw.adc_dma_running = false;
+        return HAL_ERROR;
+    }
+
+    mock_hw.adc_dma_buf = (uint16_t *)pData;
+    mock_hw.adc_dma_len = Length;
+    mock_hw.adc_dma_running = true;
+    return HAL_OK;
 }
 
-bool GasSensor_GetFilteredAdc(uint16_t *adc_average)
+HAL_StatusTypeDef HAL_ADC_Stop_DMA(ADC_HandleTypeDef *hadc)
 {
-    if (adc_average == NULL || !mock_hw.gas_read_ok) {
-        return false;
-    }
-    *adc_average = mock_hw.gas_adc_raw;
-    return true;
-}
-
-void MQ6_Process(uint16_t adc_raw, MQ6_Result_t *result)
-{
-    if (result == NULL) {
-        return;
-    }
-    result->adc_raw = adc_raw;
-    result->adc_voltage_mv = mock_hw.mq6_adc_mv;
-    result->sensor_voltage_mv = mock_hw.mq6_sensor_mv;
-    result->rs_ohm = 10000.0f;
-    result->ratio = 1.0f;
-    result->ppm = mock_hw.mq6_ppm;
-    result->valid = mock_hw.mq6_valid;
-    result->over_range = mock_hw.mq6_over_range;
+    (void)hadc;
+    mock_hw.adc_dma_running = false;
+    return HAL_OK;
 }
 
 bool DS1307_IsReady(void)

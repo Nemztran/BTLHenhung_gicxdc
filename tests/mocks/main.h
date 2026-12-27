@@ -52,12 +52,23 @@ typedef struct
 
 typedef struct
 {
-    uint32_t instance;
+    uint32_t id;
+} ADC_TypeDef;
+
+typedef struct
+{
+    ADC_TypeDef *Instance;
+    uint32_t State;
 } ADC_HandleTypeDef;
 
 extern GPIO_TypeDef MOCK_GPIOA;
 extern GPIO_TypeDef MOCK_GPIOE;
 extern GPIO_TypeDef MOCK_GPIOG;
+extern ADC_TypeDef MOCK_ADC1;
+
+#define ADC1                    (&MOCK_ADC1)
+#define HAL_ADC_STATE_ERROR_DMA (0x00000040U)
+#define CLEAR_BIT(REG, BIT)     ((REG) &= ~(BIT))
 
 #define B1_USER_GPIO_Port   (&MOCK_GPIOA)
 #define B1_USER_Pin         (1U << 0)
@@ -81,6 +92,11 @@ HAL_StatusTypeDef HAL_UART_Transmit(UART_HandleTypeDef *huart,
                                     const uint8_t *pData,
                                     uint16_t Size,
                                     uint32_t Timeout);
+HAL_StatusTypeDef HAL_ADC_Start_DMA(ADC_HandleTypeDef *hadc,
+                                    uint32_t *pData,
+                                    uint32_t Length);
+HAL_StatusTypeDef HAL_ADC_Stop_DMA(ADC_HandleTypeDef *hadc);
+void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc);
 
 #ifdef __cplusplus
 }

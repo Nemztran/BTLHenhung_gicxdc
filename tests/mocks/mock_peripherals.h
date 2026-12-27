@@ -7,10 +7,8 @@ extern "C"
 #endif
 
 #include "ds1307.h"
-#include "gas_sensor.h"
 #include "main.h"
 #include "mfrc522.h"
-#include "mq6.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -23,14 +21,11 @@ typedef struct
     bool rc522_cs_high;
     bool rc522_rst_high;
 
-    bool gas_init_ok;
-    bool gas_read_ok;
-    uint16_t gas_adc_raw;
-    uint16_t mq6_adc_mv;
-    uint16_t mq6_sensor_mv;
-    float mq6_ppm;
-    bool mq6_valid;
-    bool mq6_over_range;
+    bool adc_dma_start_ok;
+    bool adc_dma_running;
+    uint16_t *adc_dma_buf;
+    uint32_t adc_dma_len;
+    uint32_t adc_dma_start_count;
 
     bool rtc_ready;
     bool rtc_read_ok;
@@ -47,10 +42,12 @@ typedef struct
     char uart_last_frame[256];
 } MockPeripherals_t;
 
+extern ADC_HandleTypeDef hadc1;
 extern UART_HandleTypeDef huart1;
 extern MockPeripherals_t mock_hw;
 
 void MockPeripherals_Reset(void);
+void MockPeripherals_FeedAdc(uint16_t raw_sample);
 
 #ifdef __cplusplus
 }

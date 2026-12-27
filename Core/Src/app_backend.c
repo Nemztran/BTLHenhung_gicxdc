@@ -1,10 +1,10 @@
 #include "app_backend.h"
 
 #include "ds1307.h"
-#include "gas_sensor.h"
 #include "main.h"
 #include "mfrc522.h"
 #include "mq6.h"
+#include "mq6_adc.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -152,7 +152,7 @@ static void Sensor_Process(void)
 {
     uint16_t adc_average = 0U;
 
-    if (!GasSensor_GetFilteredAdc(&adc_average)) {
+    if (!MQ6_ADC_Read(&adc_average)) {
         app_snapshot.mq6_ok = false;
         app_snapshot.mq6_over_range = false;
         app_snapshot.ppm = 0U;
@@ -173,8 +173,8 @@ static void Sensor_Process(void)
     if (result.valid) {
         if (result.ppm <= 0.0f) {
             app_snapshot.ppm = 0U;
-        } else if (result.ppm >= 65535.0f) {
-            app_snapshot.ppm = 65535U;
+        } else if (result.ppm >= MQ6_PPM_MAX) {
+            app_snapshot.ppm = (uint16_t)MQ6_PPM_MAX;
         } else {
             app_snapshot.ppm = (uint16_t)(result.ppm + 0.5f);
         }
@@ -186,7 +186,8 @@ static void Sensor_Process(void)
         app_snapshot.ppm,
         app_snapshot.threshold_1,
         app_snapshot.threshold_2,
-        app_snapshot.mq6_ok);
+        app_snapshot.mq6_ok,
+        app_snapshot.mq6_over_range);
 }
 
 static void Led_ApplyState(GasLevel_t level, bool blink_on)
@@ -422,10 +423,16 @@ static void Rfid_Process(uint32_t now_ms)
 GasLevel_t AppBackend_ClassifyGasLevel(uint16_t ppm,
                                        uint16_t threshold_1,
                                        uint16_t threshold_2,
-                                       bool sensor_valid)
+                                       bool sensor_valid,
+                                       bool over_range)
 {
     if (!sensor_valid) {
         return GAS_LEVEL_SENSOR_ERROR;
+    }
+
+    /* Vượt dải đo của MQ-6 luôn là DANGER, kể cả khi T2 = 9999 */
+    if (over_range) {
+        return GAS_LEVEL_DANGER;
     }
 
     if (ppm < threshold_1) {
@@ -487,7 +494,10 @@ void AppBackend_Init(void)
     HAL_GPIO_WritePin(RC522_RST_GPIO_Port, RC522_RST_Pin, GPIO_PIN_SET);
 
     app_snapshot.rc522_ok = MFRC522_Init();
-    app_snapshot.mq6_ok = GasSensor_Init();
+    app_snapshot.mq6_ok = MQ6_ADC_Start();
+    if (!app_snapshot.mq6_ok) {
+        app_snapshot.gas_level = GAS_LEVEL_SENSOR_ERROR;
+    }
 
     /* Khởi tạo preset RTC 1 lần nếu chưa từng cấu hình (marker lưu trong RAM DS1307) */
     {
@@ -507,8 +517,8 @@ void AppBackend_Init(void)
         }
     }
 
+    /* Chờ chu kỳ 100 ms đầu tiên để DMA điền đủ 32 mẫu trước khi gọi MQ6_ADC_Read() */
     RTC_Process();
-    Sensor_Process();
 }
 
 void AppBackend_Tick(uint32_t now_ms)
@@ -587,7 +597,8 @@ bool AppBackend_SetThresholds(uint16_t threshold_1, uint16_t threshold_2)
         app_snapshot.ppm,
         app_snapshot.threshold_1,
         app_snapshot.threshold_2,
-        app_snapshot.mq6_ok);
+        app_snapshot.mq6_ok,
+        app_snapshot.mq6_over_range);
 
     return true;
 }

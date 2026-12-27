@@ -91,7 +91,8 @@ bool AppBackend_SetAllowedUids(const AppRfidUid_t *uids, uint8_t count);
 GasLevel_t AppBackend_ClassifyGasLevel(uint16_t ppm,
                                        uint16_t threshold_1,
                                        uint16_t threshold_2,
-                                       bool sensor_valid);
+                                       bool sensor_valid,
+                                       bool over_range);
 
 #ifdef __cplusplus
 }

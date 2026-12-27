@@ -18,7 +18,7 @@ Mở file `.ioc` của project mới bằng **STM32CubeMX** (tham chiếu đúng
 
 | Ngoại vi | Cấu hình | Chân & Nhãn GPIO |
 |---|---|---|
-| **ADC1** | `IN5`, 12-bit, `ContinuousConvMode = ENABLE`, `DMAContinuousRequests = ENABLE`, `DMA2_Stream0` (Circular, HalfWord, Priority High) | `PA5` (`ADC1_IN5`) |
+| **ADC1** | `IN5`, 12-bit, `ContinuousConvMode = ENABLE`, `DMAContinuousRequests = ENABLE`, `SamplingTime = 480 cycles`, `DMA2_Stream0` (Circular, HalfWord, Priority High) | `PA5` (`ADC1_IN5`) |
 | **I2C3** | Standard Mode (100 kHz), 7-bit address | `PA8` (`I2C3_SCL`), `PC9` (`I2C3_SDA`) |
 | **SPI4** | Full-Duplex Master, 8-bit, CPOL=Low, CPHA=1Edge | `PE2` (`SCK`), `PE5` (`MISO`), `PE6` (`MOSI`) |
 | **GPIO (RC522)** | Output Push-Pull, Initial High (`GPIO_PIN_SET`) | `PE4` (`RC522_CS`), `PE3` (`RC522_RST`) |
@@ -28,6 +28,8 @@ Mở file `.ioc` của project mới bằng **STM32CubeMX** (tham chiếu đúng
 | **NVIC** | Bật ngắt `DMA2_Stream0_IRQn`, `DMA2_Stream7_IRQn`, `USART1_IRQn` | — |
 
 Nhấn **Generate Code** (chọn Toolchain `STM32CubeIDE`, nhớ giữ cấu hình *Keep User Code when re-generating*).
+
+Sau đó trong **STM32CubeIDE**, thêm thư mục `src/mq6` vào cả **Source Location** và **Include paths** (theo hướng dẫn trong `src/mq6/README.md`) để biên dịch module MQ-6 của Mạnh cùng `app_backend.c`.
 
 ## 3. Gắn Backend vào `Core/Src/main.c`
 

@@ -21,7 +21,7 @@ while (1)
 | Lớp | Thư mục / Tệp | Phụ trách | Trách nhiệm chính |
 |---|---|---|---|
 | **Hardware Drivers** | `Core/Inc/ds1307.h`, `Core/Inc/mfrc522.h`, `Core/Src/ds1307.c`, `Core/Src/mfrc522.c` | Kiên | Giao tiếp I2C3 (DS1307), SPI4 (RC522), xử lý lỗi trả về `bool` rõ ràng, không block dài |
-| **Sensor & Signal** | `Core/Inc/gas_sensor.h`, `Core/Inc/mq6.h`, `Core/Src/gas_sensor.c`, `Core/Src/mq6.c` | Mạnh | Thu mẫu ADC1 bằng DMA circular (32 mẫu), lọc trung bình, tính điện áp/Rs/R0/ppm, cờ `valid`/`over_range` |
+| **Sensor & Signal** | `src/mq6/mq6_adc.h/.c`, `src/mq6/mq6.h/.c` | Mạnh | Thu mẫu ADC1 bằng DMA circular (32 mẫu, `MQ6_ADC_Start`/`MQ6_ADC_Read`), lọc trung bình, tính điện áp/Rs/ppm, cờ `valid`/`over_range` |
 | **App Backend** | `Core/Inc/app_backend.h`, `Core/Src/app_backend.c` | Nam | Lập lịch non-blocking, phân loại cảnh báo, kiểm tra ngưỡng, nút B1, 2 LED PG13/PG14, USART1 DMA, RFID whitelist, ring buffer Graph |
 | **UI (TouchGFX MVP)** | `TouchGFX/gui/include/gui/model/*`, `TouchGFX/gui/src/model/*`, 3 màn hình | Huy | `Model::tick()` lấy `AppSnapshot_t` + sự kiện B1 + lịch sử Graph, hiển thị Dashboard / Graph / Settings |
 
@@ -32,6 +32,7 @@ while (1)
 - Ràng buộc cấu hình ngưỡng: `0 <= T1 < T2 <= 9999`, chỉ lưu được khi đã xác thực RFID (`rfid_authorized == true`).
 - Quy tắc phân loại:
   - `sensor_valid == false` → `GAS_LEVEL_SENSOR_ERROR`
+  - `over_range == true` → `GAS_LEVEL_DANGER` (vượt dải đo luôn báo `DANGER`, kể cả khi `T2 = 9999`)
   - `ppm < T1` → `GAS_LEVEL_SAFE`
   - `T1 <= ppm <= T2` → `GAS_LEVEL_WARNING` (giá trị đúng bằng `T2` thuộc `WARNING`)
   - `ppm > T2` → `GAS_LEVEL_DANGER`

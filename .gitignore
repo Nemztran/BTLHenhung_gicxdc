@@ -1,0 +1,23 @@
+# Build outputs (STM32CubeIDE / TouchGFX / Host tests)
+Debug/
+Release/
+build/
+TouchGFX/build/
+TouchGFX/generated/
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.o
+*.d
+*.su
+*.cyclo
+
+# IDE & OS metadata
+.metadata/
+*.launch
+.DS_Store
+Thumbs.db
+*.swp
+*~

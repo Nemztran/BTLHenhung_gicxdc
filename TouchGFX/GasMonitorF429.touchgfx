@@ -1,0 +1,399 @@
+{
+  "Application": {
+    "Screens": [
+      {
+        "Name": "DashboardScreen",
+        "Components": [
+          {
+            "Type": "Box",
+            "Name": "boxBg",
+            "Width": 240,
+            "Height": 320,
+            "Color": {
+              "Red": 15,
+              "Green": 23,
+              "Blue": 42
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "txtTitle",
+            "X": 55,
+            "Width": 131,
+            "Height": 24,
+            "TextId": "__SingleUse_RZ2O",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 255,
+              "Green": 255,
+              "Blue": 255
+            },
+            "AutoSize": true
+          },
+          {
+            "Type": "TextArea",
+            "Name": "txtPpm",
+            "X": 10,
+            "Y": 68,
+            "Width": 220,
+            "Height": 48,
+            "TextId": "__SingleUse_8X6O",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 255,
+              "Green": 255,
+              "Blue": 255
+            },
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 10
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "txtDateTime",
+            "X": 10,
+            "Y": 36,
+            "Width": 220,
+            "Height": 20,
+            "TextId": "__SingleUse_QBAD",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 255,
+              "Green": 255,
+              "Blue": 255
+            },
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 24
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "txtVoltage",
+            "X": 10,
+            "Y": 120,
+            "Width": 220,
+            "Height": 24,
+            "TextId": "__SingleUse_12TO",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 255,
+              "Green": 255,
+              "Blue": 255
+            },
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 10
+            }
+          },
+          {
+            "Type": "Box",
+            "Name": "boxStatus",
+            "X": 20,
+            "Y": 156,
+            "Width": 200,
+            "Height": 36,
+            "Color": {
+              "Red": 34,
+              "Green": 197,
+              "Blue": 94
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "txtStatus",
+            "X": 20,
+            "Y": 162,
+            "Width": 200,
+            "Height": 24,
+            "TextId": "__SingleUse_YQUG",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 255,
+              "Green": 255,
+              "Blue": 255
+            },
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 16
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "txtThresholds",
+            "X": 10,
+            "Y": 206,
+            "Width": 220,
+            "Height": 20,
+            "TextId": "__SingleUse_GMNM",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 226,
+              "Green": 232,
+              "Blue": 240
+            },
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 24
+            }
+          },
+          {
+            "Type": "Box",
+            "Name": "boxBarBg",
+            "X": 20,
+            "Y": 236,
+            "Width": 200,
+            "Height": 20,
+            "Color": {
+              "Red": 51,
+              "Green": 65,
+              "Blue": 85
+            }
+          },
+          {
+            "Type": "Box",
+            "Name": "boxBarFill",
+            "X": 20,
+            "Y": 236,
+            "Width": 60,
+            "Height": 20,
+            "Color": {
+              "Red": 34,
+              "Green": 197,
+              "Blue": 94
+            }
+          },
+          {
+            "Type": "Box",
+            "Name": "boxT1Mark",
+            "X": 86,
+            "Y": 232,
+            "Width": 3,
+            "Height": 28,
+            "Color": {
+              "Red": 250,
+              "Green": 204,
+              "Blue": 21
+            }
+          },
+          {
+            "Type": "Box",
+            "Name": "boxT2Mark",
+            "X": 153,
+            "Y": 232,
+            "Width": 3,
+            "Height": 28,
+            "Color": {
+              "Red": 239,
+              "Green": 68,
+              "Blue": 68
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "txtHint",
+            "X": 10,
+            "Y": 294,
+            "Width": 220,
+            "Height": 18,
+            "TextId": "__SingleUse_HINT",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 148,
+              "Green": 163,
+              "Blue": 184
+            }
+          }
+        ],
+        "Interactions": [
+          {
+            "InteractionName": "Interaction1",
+            "Trigger": {
+              "Type": "TriggerPhysicalButtonClicked",
+              "ButtonKey": 49
+            },
+            "Action": {
+              "Type": "ActionGotoScreen",
+              "ScreenTransitionType": "ScreenTransitionNone",
+              "ActionComponent": "GraphScreen"
+            }
+          },
+          {
+            "InteractionName": "Interaction2",
+            "Trigger": {
+              "Type": "TriggerPhysicalButtonClicked",
+              "ButtonKey": 50
+            },
+            "Action": {
+              "Type": "ActionGotoScreen",
+              "ScreenTransitionType": "ScreenTransitionNone",
+              "ActionComponent": "SettingsScreen"
+            }
+          }
+        ]
+      },
+      {
+        "Name": "GraphScreen",
+        "Components": [
+          {
+            "Type": "Box",
+            "Name": "box1",
+            "Width": 240,
+            "Height": 320,
+            "Color": {
+              "Red": 15,
+              "Green": 23,
+              "Blue": 42
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "textArea1",
+            "X": 85,
+            "Width": 71,
+            "Height": 20,
+            "TextId": "__SingleUse_8X3P",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 255,
+              "Green": 255,
+              "Blue": 255
+            },
+            "AutoSize": true
+          }
+        ],
+        "Interactions": [
+          {
+            "InteractionName": "Interaction1",
+            "Trigger": {
+              "Type": "TriggerPhysicalButtonClicked",
+              "ButtonKey": 49
+            },
+            "Action": {
+              "Type": "ActionGotoScreen",
+              "ScreenTransitionType": "ScreenTransitionNone",
+              "ActionComponent": "DashboardScreen"
+            }
+          },
+          {
+            "InteractionName": "Interaction2",
+            "Trigger": {
+              "Type": "TriggerPhysicalButtonClicked",
+              "ButtonKey": 50
+            },
+            "Action": {
+              "Type": "ActionGotoScreen",
+              "ScreenTransitionType": "ScreenTransitionNone",
+              "ActionComponent": "SettingsScreen"
+            }
+          }
+        ]
+      },
+      {
+        "Name": "SettingsScreen",
+        "Components": [
+          {
+            "Type": "Box",
+            "Name": "box1",
+            "Width": 240,
+            "Height": 320,
+            "Color": {
+              "Red": 15,
+              "Green": 23,
+              "Blue": 42
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "textArea1",
+            "X": 69,
+            "Width": 103,
+            "Height": 20,
+            "TextId": "__SingleUse_AAAR",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 255,
+              "Green": 255,
+              "Blue": 255
+            },
+            "AutoSize": true
+          }
+        ],
+        "Interactions": [
+          {
+            "InteractionName": "Interaction1",
+            "Trigger": {
+              "Type": "TriggerPhysicalButtonClicked",
+              "ButtonKey": 49
+            },
+            "Action": {
+              "Type": "ActionGotoScreen",
+              "ScreenTransitionType": "ScreenTransitionNone",
+              "ActionComponent": "DashboardScreen"
+            }
+          }
+        ]
+      }
+    ],
+    "CustomContainerDefinitions": [],
+    "Name": "GasMonitorF429",
+    "Resolution": {
+      "Width": 240,
+      "Height": 320
+    },
+    "SelectedColorDepth": 16,
+    "StartupScreenName": "DashboardScreen",
+    "SelectedStartupLanguage": "GB",
+    "TouchGfxPath": "../Middlewares/ST/touchgfx",
+    "UIPath": ".",
+    "AvailableColorDepths": [
+      16
+    ],
+    "AvailableLCDs": {
+      "16": "LCD16bpp"
+    },
+    "AvailableSections": [
+      "ExtFlashSection",
+      "IntFlashSection"
+    ],
+    "AvailableResolutions": [
+      {
+        "Width": 240,
+        "Height": 320
+      }
+    ],
+    "PhysicalButtons": [],
+    "FrameworkFeatures": {
+      "LCD16bpp": {
+        "Id": "LCD16bpp",
+        "IsEnabled": true
+      }
+    },
+    "GenerateAssetsCommand": "make -f simulator/gcc/Makefile assets -j8",
+    "PostGenerateCommand": "touchgfx update_project --project-file=simulator/msvs/Application.vcxproj",
+    "PostGenerateTargetCommand": "touchgfx update_project",
+    "CompileSimulatorCommand": "make -f simulator/gcc/Makefile -j8",
+    "RunSimulatorCommand": "build\\bin\\simulator.exe",
+    "CompileTargetCommandOverride": "make -f ../gcc/Makefile -j8",
+    "FlashTargetCommandOverride": "make -f ../gcc/Makefile flash",
+    "LandscapeSkinX": 0,
+    "LandscapeSkinY": 0,
+    "PortraitSkinX": 0,
+    "PortraitSkinY": 0,
+    "DisplayOrientation": "Portrait",
+    "Family": "STM32F4",
+    "SubFamily": "STM32F429/439",
+    "Toolchain": "STM32CubeIDE",
+    "Platform": "m4",
+    "ProjectFile": "../STM32F429I_DISCO_REV_D01.ioc",
+    "OptionalComponentsRoot": "../Middlewares/ST/touchgfx_components",
+    "OptionalComponents": [],
+    "AdditionalFeatures": [
+      "CWRVector",
+      "VectorFonts"
+    ]
+  },
+  "Version": "4.25.0",
+  "CreatedBy": "4.25.0"
+}

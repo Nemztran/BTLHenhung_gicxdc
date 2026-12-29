@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextDatabase xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="texts.xsd" Version="4.25.0">
+  <Languages>
+    <Language Id="GB" />
+  </Languages>
+  <Texts>
+    <TextGroup Id="Group1">
+      <Text Id="ResourceId1" Alignment="Left" TypographyId="Default">
+        <Translation Language="GB">New Text</Translation>
+      </Text>
+    </TextGroup>
+    <TextGroup Id="Unsorted">
+      <Text Id="__SingleUse_HINT" Alignment="Center" TypographyId="Small">
+        <Translation Language="GB">B1: Graph | Hold 3s: Set</Translation>
+      </Text>
+      <Text Id="__SingleUse_GMNM" Alignment="Center" TypographyId="Small">
+        <Translation Language="GB">&lt;&gt;</Translation>
+      </Text>
+      <Text Id="__SingleUse_YQUG" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">&lt;&gt;</Translation>
+      </Text>
+      <Text Id="__SingleUse_12TO" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">MQ-6: &lt;&gt; V</Translation>
+      </Text>
+      <Text Id="__SingleUse_QBAD" Alignment="Center" TypographyId="Small">
+        <Translation Language="GB">&lt;&gt;</Translation>
+      </Text>
+      <Text Id="__SingleUse_8X6O" Alignment="Center" TypographyId="Large">
+        <Translation Language="GB">&lt;&gt; ppm</Translation>
+      </Text>
+      <Text Id="__SingleUse_AAAR" Alignment="Left" TypographyId="Default">
+        <Translation Language="GB">SETTINGS</Translation>
+      </Text>
+      <Text Id="__SingleUse_8X3P" Alignment="Left" TypographyId="Default">
+        <Translation Language="GB">GRAPH</Translation>
+      </Text>
+      <Text Id="__SingleUse_RZ2O" Alignment="Left" TypographyId="Default">
+        <Translation Language="GB">DASHBOARD</Translation>
+      </Text>
+    </TextGroup>
+  </Texts>
+  <Typographies>
+    <Typography Id="Default" Font="verdana.ttf" Size="20" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" WildcardCharacterRanges="0x20-0x7E" />
+    <Typography Id="Large" Font="verdana.ttf" Size="40" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" WildcardCharacterRanges="0x20-0x7E" />
+    <Typography Id="Small" Font="verdana.ttf" Size="10" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" WildcardCharacterRanges="0x20-0x7E" />
+  </Typographies>
+</TextDatabase>

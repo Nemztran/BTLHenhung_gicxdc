@@ -10,6 +10,60 @@
       </Text>
     </TextGroup>
     <TextGroup Id="Unsorted">
+      <Text Id="__SingleUse_SRFD" Alignment="Center" TypographyId="BSmall">
+        <Translation Language="GB">&lt;&gt;</Translation>
+      </Text>
+      <Text Id="__SingleUse_ST1" Alignment="Center" TypographyId="BSmall">
+        <Translation Language="GB">T1: &lt;&gt;</Translation>
+      </Text>
+      <Text Id="__SingleUse_ST2" Alignment="Center" TypographyId="BSmall">
+        <Translation Language="GB">T2: &lt;&gt;</Translation>
+      </Text>
+      <Text Id="__SingleUse_SMSG" Alignment="Center" TypographyId="Small">
+        <Translation Language="GB">&lt;&gt;</Translation>
+      </Text>
+      <Text Id="__SingleUse_K0" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">0</Translation>
+      </Text>
+      <Text Id="__SingleUse_K1" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">1</Translation>
+      </Text>
+      <Text Id="__SingleUse_K2" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">2</Translation>
+      </Text>
+      <Text Id="__SingleUse_K3" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">3</Translation>
+      </Text>
+      <Text Id="__SingleUse_K4" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">4</Translation>
+      </Text>
+      <Text Id="__SingleUse_K5" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">5</Translation>
+      </Text>
+      <Text Id="__SingleUse_K6" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">6</Translation>
+      </Text>
+      <Text Id="__SingleUse_K7" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">7</Translation>
+      </Text>
+      <Text Id="__SingleUse_K8" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">8</Translation>
+      </Text>
+      <Text Id="__SingleUse_K9" Alignment="Center" TypographyId="Default">
+        <Translation Language="GB">9</Translation>
+      </Text>
+      <Text Id="__SingleUse_KCLR" Alignment="Center" TypographyId="BSmall">
+        <Translation Language="GB">CLR</Translation>
+      </Text>
+      <Text Id="__SingleUse_KDEL" Alignment="Center" TypographyId="BSmall">
+        <Translation Language="GB">DEL</Translation>
+      </Text>
+      <Text Id="__SingleUse_KSAV" Alignment="Center" TypographyId="BSmall">
+        <Translation Language="GB">SAVE</Translation>
+      </Text>
+      <Text Id="__SingleUse_KEXT" Alignment="Center" TypographyId="BSmall">
+        <Translation Language="GB">EXIT</Translation>
+      </Text>
       <Text Id="__SingleUse_GHNT" Alignment="Center" TypographyId="Small">
         <Translation Language="GB">B1: Dash | Hold 3s: Set</Translation>
       </Text>

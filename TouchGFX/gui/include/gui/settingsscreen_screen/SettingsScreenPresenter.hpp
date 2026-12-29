@@ -11,7 +11,7 @@ class SettingsScreenView;
 class SettingsScreenPresenter : public touchgfx::Presenter, public ModelListener
 {
 public:
-    SettingsScreenPresenter(SettingsScreenView& v);
+    SettingsScreenPresenter(SettingsScreenView &v);
 
     /**
      * The activate function is called automatically when this screen is "switched in"
@@ -26,11 +26,15 @@ public:
     virtual void deactivate();
 
     virtual ~SettingsScreenPresenter() {}
+    virtual void onAppDataUpdated(const AppSnapshot_t &snapshot);
+    virtual void onHardwareButton(AppUiEvent_t event);
+
+    bool saveThresholds(uint16_t t1, uint16_t t2);
 
 private:
     SettingsScreenPresenter();
 
-    SettingsScreenView& view;
+    SettingsScreenView &view;
 };
 
 #endif // SETTINGSSCREENPRESENTER_HPP

@@ -12,7 +12,14 @@ public:
     virtual void setupScreen();
     virtual void tearDownScreen();
 
+    void loadHistory(const uint16_t *history, uint16_t count);
+    void appendDataPoint(uint16_t ppm);
+    void updateSnapshot(const AppSnapshot_t &snapshot);
+    void goToDashboard();
+    void goToSettings();
+
 protected:
+    int32_t currentMaxY;
 };
 
 #endif // GRAPHSCREENVIEW_HPP

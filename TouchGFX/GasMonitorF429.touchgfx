@@ -235,10 +235,11 @@
       },
       {
         "Name": "GraphScreen",
+        "CanvasBufferSize": 3600,
         "Components": [
           {
             "Type": "Box",
-            "Name": "box1",
+            "Name": "boxBg",
             "Width": 240,
             "Height": 320,
             "Color": {
@@ -249,10 +250,11 @@
           },
           {
             "Type": "TextArea",
-            "Name": "textArea1",
-            "X": 85,
+            "Name": "txtGraphTitle",
+            "X": 10,
+            "Y": 6,
             "Width": 71,
-            "Height": 20,
+            "Height": 24,
             "TextId": "__SingleUse_8X3P",
             "TextRotation": "0",
             "Color": {
@@ -261,6 +263,158 @@
               "Blue": 255
             },
             "AutoSize": true
+          },
+          {
+            "Type": "TextArea",
+            "Name": "txtGraphPpm",
+            "X": 110,
+            "Y": 6,
+            "Width": 120,
+            "Height": 24,
+            "TextId": "__SingleUse_MCGW",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 255,
+              "Green": 255,
+              "Blue": 255
+            },
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 10
+            }
+          },
+          {
+            "Type": "Box",
+            "Name": "boxGraphStatus",
+            "X": 10,
+            "Y": 34,
+            "Width": 220,
+            "Height": 24,
+            "Color": {
+              "Red": 34,
+              "Green": 197,
+              "Blue": 94
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "txtGraphStatus",
+            "X": 10,
+            "Y": 38,
+            "Width": 220,
+            "Height": 18,
+            "TextId": "__SingleUse_M883",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 255,
+              "Green": 255,
+              "Blue": 255
+            },
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 16
+            }
+          },
+          {
+            "Type": "Box",
+            "Name": "boxGraphBg",
+            "X": 10,
+            "Y": 66,
+            "Width": 220,
+            "Height": 189,
+            "Color": {
+              "Red": 30,
+              "Green": 41,
+              "Blue": 59
+            }
+          },
+          {
+            "Type": "DynamicGraph",
+            "Name": "graphPpm",
+            "X": 10,
+            "Y": 66,
+            "Width": 220,
+            "Height": 189,
+            "DataSeed": -1986584720,
+            "NumberOfValues": 120,
+            "MaxY": 3000.0,
+            "Precision": "1",
+            "LastIndex": 119,
+            "MapDataPointIndexToCustomValue": true,
+            "XAxisScale": 1.0,
+            "GraphType": "GraphScroll",
+            "GraphDrawers": [
+              {
+                "Type": "LineDrawer",
+                "LineWidth": 2,
+                "FileNameImage": "",
+                "Color": {
+                  "Red": 56,
+                  "Green": 189,
+                  "Blue": 248
+                }
+              }
+            ]
+          },
+          {
+            "Type": "Box",
+            "Name": "boxT1Line",
+            "X": 10,
+            "Y": 192,
+            "Width": 220,
+            "Height": 2,
+            "Color": {
+              "Red": 250,
+              "Green": 204,
+              "Blue": 21
+            }
+          },
+          {
+            "Type": "Box",
+            "Name": "boxT2Line",
+            "X": 10,
+            "Y": 129,
+            "Width": 220,
+            "Height": 2,
+            "Color": {
+              "Red": 239,
+              "Green": 68,
+              "Blue": 68
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "txtGraphThresh",
+            "X": 10,
+            "Y": 262,
+            "Width": 220,
+            "Height": 20,
+            "TextId": "__SingleUse_GTHR",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 226,
+              "Green": 232,
+              "Blue": 240
+            },
+            "Wildcard1": {
+              "UseBuffer": true,
+              "BufferSize": 24
+            }
+          },
+          {
+            "Type": "TextArea",
+            "Name": "txtGraphHint",
+            "X": 10,
+            "Y": 294,
+            "Width": 220,
+            "Height": 18,
+            "TextId": "__SingleUse_GHNT",
+            "TextRotation": "0",
+            "Color": {
+              "Red": 148,
+              "Green": 163,
+              "Blue": 184
+            }
           }
         ],
         "Interactions": [
@@ -309,7 +463,7 @@
             "Name": "textArea1",
             "X": 69,
             "Width": 103,
-            "Height": 20,
+            "Height": 24,
             "TextId": "__SingleUse_AAAR",
             "TextRotation": "0",
             "Color": {

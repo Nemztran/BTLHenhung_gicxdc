@@ -11,7 +11,7 @@ class GraphScreenView;
 class GraphScreenPresenter : public touchgfx::Presenter, public ModelListener
 {
 public:
-    GraphScreenPresenter(GraphScreenView& v);
+    GraphScreenPresenter(GraphScreenView &v);
 
     /**
      * The activate function is called automatically when this screen is "switched in"
@@ -27,10 +27,16 @@ public:
 
     virtual ~GraphScreenPresenter() {}
 
+    virtual void onAppDataUpdated(const AppSnapshot_t &snapshot);
+    virtual void onHardwareButton(AppUiEvent_t event);
+
 private:
     GraphScreenPresenter();
 
-    GraphScreenView& view;
+    GraphScreenView &view;
+
+    bool hasGraphSeq;
+    uint32_t lastGraphSeq;
 };
 
 #endif // GRAPHSCREENPRESENTER_HPP

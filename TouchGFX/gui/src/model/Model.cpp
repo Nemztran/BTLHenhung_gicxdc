@@ -18,6 +18,9 @@ AppSnapshot_t simSnapshot = {
     0U
 };
 uint32_t simTickCounter = 0U;
+uint16_t simHistory[APP_GRAPH_HISTORY_CAPACITY] = { 650U };
+uint16_t simHistoryHead = 1U;
+uint16_t simHistoryCount = 1U;
 }
 #endif
 
@@ -67,6 +70,12 @@ void Model::tick()
             simSnapshot.gas_level = GAS_LEVEL_DANGER;
         }
         simSnapshot.graph_seq++;
+        simHistory[simHistoryHead] = simSnapshot.ppm;
+        simHistoryHead = (uint16_t)((simHistoryHead + 1U) % APP_GRAPH_HISTORY_CAPACITY);
+        if (simHistoryCount < APP_GRAPH_HISTORY_CAPACITY)
+        {
+            simHistoryCount++;
+        }
     }
     modelListener->onAppDataUpdated(simSnapshot);
 #endif
@@ -124,7 +133,16 @@ uint16_t Model::getGraphHistory(uint16_t* outPpm, uint16_t maxCount) const
     {
         return 0U;
     }
-    outPpm[0] = simSnapshot.ppm;
-    return 1U;
+    uint16_t copyCount = simHistoryCount;
+    if (copyCount > maxCount)
+    {
+        copyCount = maxCount;
+    }
+    uint16_t startIdx = (uint16_t)((simHistoryHead + APP_GRAPH_HISTORY_CAPACITY - copyCount) % APP_GRAPH_HISTORY_CAPACITY);
+    for (uint16_t i = 0U; i < copyCount; ++i)
+    {
+        outPpm[i] = simHistory[(startIdx + i) % APP_GRAPH_HISTORY_CAPACITY];
+    }
+    return copyCount;
 #endif
 }

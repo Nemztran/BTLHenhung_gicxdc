@@ -10,6 +10,18 @@
       </Text>
     </TextGroup>
     <TextGroup Id="Unsorted">
+      <Text Id="__SingleUse_GHNT" Alignment="Center" TypographyId="Small">
+        <Translation Language="GB">B1: Dash | Hold 3s: Set</Translation>
+      </Text>
+      <Text Id="__SingleUse_GTHR" Alignment="Center" TypographyId="Small">
+        <Translation Language="GB">&lt;&gt;</Translation>
+      </Text>
+      <Text Id="__SingleUse_M883" Alignment="Center" TypographyId="BSmall">
+        <Translation Language="GB">&lt;&gt;</Translation>
+      </Text>
+      <Text Id="__SingleUse_MCGW" Alignment="Right" TypographyId="Default">
+        <Translation Language="GB">&lt;&gt; ppm</Translation>
+      </Text>
       <Text Id="__SingleUse_HINT" Alignment="Center" TypographyId="Small">
         <Translation Language="GB">B1: Graph | Hold 3s: Set</Translation>
       </Text>
@@ -31,7 +43,7 @@
       <Text Id="__SingleUse_AAAR" Alignment="Left" TypographyId="Default">
         <Translation Language="GB">SETTINGS</Translation>
       </Text>
-      <Text Id="__SingleUse_8X3P" Alignment="Left" TypographyId="Default">
+      <Text Id="__SingleUse_8X3P" Alignment="Center" TypographyId="Default">
         <Translation Language="GB">GRAPH</Translation>
       </Text>
       <Text Id="__SingleUse_RZ2O" Alignment="Left" TypographyId="Default">
@@ -43,5 +55,6 @@
     <Typography Id="Default" Font="verdana.ttf" Size="20" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" WildcardCharacterRanges="0x20-0x7E" />
     <Typography Id="Large" Font="verdana.ttf" Size="40" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" WildcardCharacterRanges="0x20-0x7E" />
     <Typography Id="Small" Font="verdana.ttf" Size="10" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" WildcardCharacterRanges="0x20-0x7E" />
+    <Typography Id="BSmall" Font="verdana.ttf" Size="13" Bpp="4" IsVector="no" Direction="LTR" FallbackCharacter="?" WildcardCharacterRanges="0x20-0x7E" />
   </Typographies>
 </TextDatabase>

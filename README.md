@@ -165,6 +165,13 @@ R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù 
 - Kiểm thử đọc ngày giờ, đọc UID thẻ và xử lý mất kết nối ngoại vi.
 - Bàn giao sơ đồ chân, ảnh mạch và hướng dẫn lắp đặt.
 
+> **Tài liệu & mã nguồn đã hoàn thiện cho phần việc của Kiên:**
+> - Hướng dẫn phần cứng, sơ đồ chân, mạch chia áp, cấu hình CubeMX & bảng kiểm thử: [docs/kien-phan-cung-va-ngoai-vi.md](docs/kien-phan-cung-va-ngoai-vi.md)
+> - Driver ngoại vi: [ds1307.c](Core/Src/ds1307.c) ([ds1307.h](Core/Inc/ds1307.h)), [mfrc522.c](Core/Src/mfrc522.c) ([mfrc522.h](Core/Inc/mfrc522.h))
+> - Xác thực UID (demo, fail-closed): [rfid_auth.c](Core/Src/rfid_auth.c) ([rfid_auth.h](Core/Inc/rfid_auth.h))
+> - Quét I2C3 & module bring-up: [i2c_scanner.c](Core/Src/i2c_scanner.c), [peripheral_test.c](Core/Src/peripheral_test.c)
+> - Kiểm thử đơn vị chạy trên máy tính (mock HAL): [tests/test_drivers.c](tests/test_drivers.c)
+
 ### Mạnh – Thu thập và xử lý dữ liệu
 
 - Cấu hình ADC1 và DMA, kiểm tra tính liên tục của mẫu đo.
@@ -187,19 +194,19 @@ R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù 
 
 Qua đối chiếu trước đó với README, file cấu hình và các tệp nguồn chính của project mẫu:
 
-| Hạng mục | Công việc cần làm | Phụ trách |
-|---|---|---|
-| ADC + DMA | Backend hiện dùng ADC polling dù cấu hình có DMA; cải tiến và kiểm tra luồng mẫu mới. | Mạnh |
-| MQ-6 | Hệ số ppm trong code là giá trị ước lượng, cần hiệu chuẩn và xử lý ngoài dải. | Mạnh |
-| RFID | Thay việc chấp nhận mọi UID hợp lệ bằng danh sách thẻ được phép; phân quyền theo UID chỉ phục vụ demo. | Kiên, Nam |
-| RTC | Kiểm tra thời gian đúng, duy trì khi reset và báo lỗi khi mất kết nối. | Kiên |
-| USART | Kiểm tra truyền liên tục và giảm bản tin debug blocking. | Nam |
-| Graph | Xem xét lưu lịch sử ở backend thay vì mất lịch sử khi vào lại màn hình. | Huy, Nam |
-| Settings | Kiểm tra nhập 0000–9999, T1 < T2 và thao tác lưu/hủy. | Huy, Nam |
-| Cảnh báo | Thống nhất điều kiện biên T2, xác minh hai LED hoạt động trong mọi màn hình. | Nam |
-| Kiểm thử | Build, nạp firmware và đánh giá trên phần cứng thật. | Cả nhóm |
+| Hạng mục | Công việc cần làm | Phụ trách | Trạng thái |
+|---|---|---|---|
+| ADC + DMA | Kiểm tra luồng mẫu ADC qua DMA. | Mạnh | Đã có ADC DMA và lấy trung bình 32 mẫu. Cần kiểm tra trên kit. |
+| MQ-6 | Hệ số ppm trong code là giá trị ước lượng, cần hiệu chuẩn và xử lý ngoài dải. | Mạnh | Đã có công thức ước lượng ppm. Cần hiệu chuẩn cảm biến. |
+| RFID | Kiểm tra quyền chỉnh ngưỡng theo UID thẻ trong bản demo. | Kiên, Nam | Backend đã kiểm tra danh sách UID. Cần thay UID mẫu bằng UID thẻ thật và thử trên kit. |
+| RTC | Kiểm tra thời gian đúng, duy trì khi reset và báo lỗi khi mất kết nối. | Kiên | **Đã xong driver cải tiến** ([ds1307.c](Core/Src/ds1307.c)); chờ kiểm thử thực tế trên kit. |
+| USART | Kiểm tra truyền liên tục và giảm bản tin debug blocking. | Nam | Backend đã gửi qua DMA. Cần kiểm tra truyền liên tục trên kit. |
+| Graph | Kiểm tra lịch sử đồ thị khi vào lại màn hình. | Huy, Nam | Backend đã lưu lịch sử. Cần thử chuyển màn hình trên kit. |
+| Settings | Kiểm tra nhập 0000–9999, T1 < T2 và thao tác lưu/hủy. | Huy, Nam | Đã có mã nhập và lưu ngưỡng. Cần thử thao tác trên màn hình cảm ứng. |
+| Cảnh báo | Thống nhất điều kiện biên T2, xác minh hai LED hoạt động trong mọi màn hình. | Nam | T2 thuộc WARNING. Cần kiểm tra LED trên cả ba màn hình. |
+| Kiểm thử | Build, nạp firmware và đánh giá trên phần cứng thật. | Cả nhóm | Đã có test mô phỏng backend, MQ-6, TouchGFX Model và driver. Cần thử trên kit. |
 
-Những điểm trên là nhận xét mã nguồn tham khảo, không phải kết quả kiểm thử thực tế.
+Cột trạng thái mô tả tiến độ của dự án hiện tại.
 
 ## 7. Các môi trường ứng dụng
 

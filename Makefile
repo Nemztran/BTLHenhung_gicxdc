@@ -7,6 +7,8 @@ LDLIBS := -lm
 BUILD_DIR := build
 INC_FLAGS := -ICore/Inc -Isrc/mq6 -Itests/mocks
 GUI_INC_FLAGS := -ITouchGFX/gui/include -ICore/Inc -Isrc/mq6 -Itests/mocks
+DRIVER_SOURCES := Core/Src/ds1307.c Core/Src/mfrc522.c Core/Src/rfid_auth.c \
+                  Core/Src/i2c_scanner.c Core/Src/peripheral_test.c
 
 COMMON_OBJS := \
 	$(BUILD_DIR)/app_backend.o \
@@ -42,9 +44,13 @@ $(BUILD_DIR)/test_model_cpp: tests/test_model_cpp.cpp TouchGFX/gui/src/model/Mod
 $(BUILD_DIR)/model_sim_check.o: TouchGFX/gui/src/model/Model.cpp | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) -DSIMULATOR -ITouchGFX/gui/include -ICore/Inc -c TouchGFX/gui/src/model/Model.cpp -o $@
 
-test: $(BUILD_DIR)/test_backend $(BUILD_DIR)/test_model_cpp $(BUILD_DIR)/model_sim_check.o
+$(BUILD_DIR)/test_drivers: tests/test_drivers.c $(DRIVER_SOURCES) tests/mock_hal/main.h $(wildcard Core/Inc/*.h) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -Itests/mock_hal -ICore/Inc tests/test_drivers.c $(DRIVER_SOURCES) -o $@
+
+test: $(BUILD_DIR)/test_backend $(BUILD_DIR)/test_model_cpp $(BUILD_DIR)/model_sim_check.o $(BUILD_DIR)/test_drivers
 	./$(BUILD_DIR)/test_backend
 	./$(BUILD_DIR)/test_model_cpp
+	./$(BUILD_DIR)/test_drivers
 
 clean:
 	rm -rf $(BUILD_DIR)

@@ -216,25 +216,7 @@ R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù 
 
 **Trách nhiệm chung:** Cả bốn thành viên tham gia kiểm thử tích hợp, viết phần báo cáo phụ trách và chuẩn bị demo bảo vệ. Phân công trên là đề xuất, có thể điều chỉnh theo năng lực thực tế của nhóm.
 
-## 6. Các điểm cần hoàn thiện từ repository tham khảo
-
-Qua đối chiếu trước đó với README, file cấu hình và các tệp nguồn chính của project mẫu:
-
-| Hạng mục | Công việc cần làm | Phụ trách | Trạng thái |
-|---|---|---|---|
-| ADC + DMA | Kiểm tra luồng mẫu ADC qua DMA. | Mạnh | **Đã hoàn thiện & xác minh trên kit** (`MQ6=1`, DMA circular 32 mẫu). |
-| MQ-6 | Hệ số ppm trong code là giá trị ước lượng, cần hiệu chuẩn và xử lý ngoài dải. | Mạnh | Đã xử lý lỗi & vượt dải (`over_range` → `DANGER`); còn bước hiệu chuẩn `MQ6_R0` theo điện trở thực tế. |
-| RFID | Kiểm tra quyền chỉnh ngưỡng theo UID thẻ trong bản demo. | Kiên, Nam | **Đã hoàn thiện & xác minh trên kit** với thẻ thật `B3:C0:8F:34`. |
-| RTC | Kiểm tra thời gian đúng, duy trì khi reset và báo lỗi khi mất kết nối. | Kiên | **Đã hoàn thiện driver cải tiến** ([ds1307.c](Core/Src/ds1307.c)) & xác minh đọc giờ (`RTC=1`) trên kit. |
-| USART | Kiểm tra truyền liên tục và giảm bản tin debug blocking. | Nam | **Đã hoàn thiện & xác minh trên kit** (USART1 DMA `115200 8N1`, 0 lệnh blocking). |
-| Graph | Kiểm tra lịch sử đồ thị khi vào lại màn hình. | Huy, Nam | **Đã hoàn thiện** ring buffer 120 điểm & xác minh chuyển màn hình. |
-| Settings | Kiểm tra nhập 0000–9999, T1 < T2 và thao tác lưu/hủy. | Huy, Nam | **Đã hoàn thiện & xác minh trên kit** (cảm ứng, xác thực RFID, lưu ngưỡng `T1=800`). |
-| Cảnh báo | Thống nhất điều kiện biên T2, xác minh hai LED hoạt động trong mọi màn hình. | Nam | **Đã hoàn thiện** (`T2` thuộc `WARNING`, LED `PG13`/`PG14` chạy liên tục cả khi mở Settings). |
-| Kiểm thử | Build, nạp firmware và đánh giá trên phần cứng thật. | Cả nhóm | **Đã pass 100% `make test` và nạp chạy trên STM32F429I Discovery** (xem [docs/test_report.md](docs/test_report.md)); còn chạy soak test dài hạn. |
-
-Cột trạng thái mô tả tiến độ của dự án hiện tại.
-
-## 7. Các môi trường ứng dụng
+## 6. Các môi trường ứng dụng
 
 | Môi trường | Nhu cầu | Hướng ứng dụng |
 |---|---|---|
@@ -245,40 +227,13 @@ Cột trạng thái mô tả tiến độ của dự án hiện tại.
 
 **Đối tượng trọng tâm:** Hộ gia đình và nhà hàng nhỏ. Các khu vực công nghiệp, kho gas hoặc môi trường nguy hiểm cần thiết bị chuyên dụng và yêu cầu chứng nhận riêng; nguyên mẫu sinh viên không phù hợp để thay thế hệ thống an toàn đã được kiểm định.
 
-## 8. Kế hoạch thực hiện đề xuất
-
-| Tuần | Công việc | Kết quả |
-|---|---|---|
-| 1 | Phân tích yêu cầu, thiết kế kiến trúc và chuẩn bị linh kiện. | Sơ đồ hệ thống, sơ đồ kết nối và kế hoạch nhóm. |
-| 2 | Lắp mạch, phát triển driver, lấy mẫu ADC và thiết kế UI. | Đọc được ngoại vi; giao diện cơ bản. |
-| 3 | Tích hợp backend, MQ-6, RTC, RFID, LED, USART và UI. | Ba màn hình hoạt động với dữ liệu thực hoặc mô phỏng. |
-| 4 | Kiểm thử chức năng, timing, độ ổn định; viết báo cáo và chuẩn bị demo. | Firmware, mô hình, dữ liệu kiểm thử, báo cáo và slide. |
-
-## 9. Checklist nghiệm thu
-
-- [x] ADC thu thập dữ liệu liên tục, DMA hoạt động đúng (Circular 32 mẫu).
-- [x] Hiển thị voltage và ppm ước lượng; phát hiện lỗi cảm biến (`SENSOR ERR`) hoặc vượt dải (`>9999`).
-- [x] RTC hiển thị ngày giờ từ DS1307, lỗi RTC (`RTC ERR`) không làm dừng đo gas.
-- [x] Phân loại đúng 3 mức cảnh báo và các trường hợp biên (`999 / 1000 / 2000 / 2001`, `over_range`).
-- [x] Dashboard có đầy đủ thông tin, màu cảnh báo và vạch ngưỡng `T1`, `T2`.
-- [x] Graph cập nhật dữ liệu, giữ lịch sử 120 điểm và hiển thị hai vạch ngưỡng.
-- [x] Nhấn ngắn B1 chuyển qua lại giữa Dashboard và Graph.
-- [x] Giữ B1 trong 3 giây mở Settings.
-- [x] Thẻ được phân quyền (`B3:C0:8F:34`) mới thay đổi được cấu hình ngưỡng.
-- [x] Nhập ngưỡng hợp lệ trong phạm vi `0000–9999` (`T1 < T2`) bằng bàn phím cảm ứng.
-- [x] LED `PG13` và `PG14` nhấp nháy đúng chu kỳ khi vượt ngưỡng cảnh báo.
-- [x] USART1 DMA tiếp tục gửi dữ liệu khi chuyển màn hình và khi đang cài đặt.
-- [x] Build và nạp firmware thành công lên kit vật lý STM32F429I Discovery.
-- [ ] Hiệu chuẩn `MQ6_R0` theo điện trở thực tế và đánh giá độ ổn định khi chạy dài (soak test 30–60 phút).
-- [ ] Hoàn thiện báo cáo, slide và diễn tập demo bảo vệ.
-
-## 10. Hướng mở rộng
+## 7. Hướng mở rộng
 
 - Lưu cấu hình ngưỡng qua các lần mất nguồn.
 - Bổ sung buzzer, ghi log trên máy tính và giám sát từ xa.
 - Mở rộng nhiều cảm biến và theo dõi nhiệt độ, độ ẩm.
 
-## 11. Tài liệu tham khảo
+## 8. Tài liệu tham khảo
 
 - [Repository tham khảo – HeNhungIT4210_L5](https://github.com/hoangthi36/HeNhungIT4210_L5)
 - [STM32F429/439 – STMicroelectronics](https://www.st.com/en/microcontrollers-microprocessors/stm32f429-439/documentation.html)

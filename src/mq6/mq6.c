@@ -9,7 +9,7 @@
 #define MQ6_R_TOP        18000.0f
 #define MQ6_R_BOTTOM     10000.0f
 #define MQ6_RL           10000.0f
-#define MQ6_R0           10000.0f
+#define MQ6_R0           3665.0f
 #define MQ6_CURVE_M      (-0.766f)
 #define MQ6_CURVE_B      1.319f
 #define MQ6_V_MARGIN     0.02f

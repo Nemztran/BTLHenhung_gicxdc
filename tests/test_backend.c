@@ -7,17 +7,17 @@
 
 /*
  * Giá trị ADC mẫu đối chiếu theo đường cong MQ-6 thật trong src/mq6/mq6.c
- * với ngưỡng mặc định T1 = 100 ppm, T2 = 200 ppm:
- * - ADC_SAFE      = 1200 (~68 ppm)
- * - ADC_WARNING   = 1500 (~139 ppm)
- * - ADC_DANGER    = 1850 (~437 ppm)
- * - ADC_OVERRANGE = 2200 (9999 ppm, over_range = true)
+ * (MQ6_R0 = 3665 Ohm, ngưỡng mặc định T1 = 100 ppm, T2 = 200 ppm):
+ * - ADC_SAFE      = 1620 (~53 ppm)
+ * - ADC_WARNING   = 1850 (~118 ppm)
+ * - ADC_DANGER    = 2000 (~260 ppm)
+ * - ADC_OVERRANGE = 2215 (9999 ppm, over_range = true)
  * - ADC_INVALID   = 0    (sensor_voltage < 0.02 V, valid = false)
  */
-#define ADC_SAFE      1200U
-#define ADC_WARNING   1500U
-#define ADC_DANGER    1850U
-#define ADC_OVERRANGE 2200U
+#define ADC_SAFE      1620U
+#define ADC_WARNING   1850U
+#define ADC_DANGER    2000U
+#define ADC_OVERRANGE 2215U
 #define ADC_INVALID   0U
 
 static void run_ticks_with_adc(uint32_t *now_ms,
@@ -65,14 +65,14 @@ static void test_mq6_real_integration_and_overrange(void)
     uint32_t now = 0U;
     AppBackend_Tick(now);
 
-    /* Chu kỳ 100 ms với ADC_WARNING (~139 ppm) */
+    /* Chu kỳ 100 ms với ADC_WARNING (~118 ppm) */
     run_ticks_with_adc(&now, 100U, 50U, true, ADC_WARNING);
     AppSnapshot_t snap;
     AppBackend_GetSnapshot(&snap);
     assert(snap.mq6_ok == true);
     assert(snap.mq6_over_range == false);
     assert(snap.adc_raw == ADC_WARNING);
-    assert(snap.ppm >= 120U && snap.ppm <= 160U);
+    assert(snap.ppm >= 105U && snap.ppm <= 135U);
     assert(snap.gas_level == GAS_LEVEL_WARNING);
 
     /* Xác thực RFID và đặt T2 = 9999, sau đó bơm mẫu vượt dải -> vẫn phải báo DANGER */
@@ -176,11 +176,11 @@ static void test_thresholds_and_rfid_whitelist(void)
     assert(AppBackend_SetThresholds(2500U, 2000U) == false);
     assert(AppBackend_SetThresholds(1000U, 10000U) == false);
 
-    /* Ngưỡng hợp lệ: ppm ~139 > T2=120 -> chuyển DANGER ngay lập tức */
-    assert(AppBackend_SetThresholds(80U, 120U) == true);
+    /* Ngưỡng hợp lệ: ppm ~118 > T2=110 -> chuyển DANGER ngay lập tức */
+    assert(AppBackend_SetThresholds(80U, 110U) == true);
     AppBackend_GetSnapshot(&snap);
     assert(snap.threshold_1 == 80U);
-    assert(snap.threshold_2 == 120U);
+    assert(snap.threshold_2 == 110U);
     assert(snap.gas_level == GAS_LEVEL_DANGER);
 
     assert(AppBackend_SetThresholds(0U, 9999U) == true);
@@ -294,8 +294,8 @@ static void test_graph_history_ring_buffer(void)
     uint16_t full_buf[APP_GRAPH_HISTORY_CAPACITY];
     const uint16_t count = AppBackend_GetGraphHistory(full_buf, APP_GRAPH_HISTORY_CAPACITY);
     assert(count == APP_GRAPH_HISTORY_CAPACITY);
-    /* 10 mẫu SAFE đầu đã bị ghi đè -> mẫu cũ nhất là WARNING (~139), mới nhất là OVERRANGE (9999) */
-    assert(full_buf[0] >= 120U && full_buf[0] <= 160U);
+    /* 10 mẫu SAFE đầu đã bị ghi đè -> mẫu cũ nhất là WARNING (~118), mới nhất là OVERRANGE (9999) */
+    assert(full_buf[0] >= 105U && full_buf[0] <= 135U);
     assert(full_buf[APP_GRAPH_HISTORY_CAPACITY - 1U] == 9999U);
 
     uint16_t tail_buf[5];

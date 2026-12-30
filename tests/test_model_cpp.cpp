@@ -42,16 +42,16 @@ int main()
     uint32_t now = 0U;
     AppBackend_Tick(now);
 
-    /* Nạp mẫu ADC SAFE (~68 ppm với T1=100) và giả lập nhấn ngắn B1 */
+    /* Nạp mẫu ADC SAFE (~53 ppm với MQ6_R0=3665, T1=100) và giả lập nhấn ngắn B1 */
     mock_hw.button_pressed = true;
     for (int i = 0; i < 15; i++) {
-        MockPeripherals_FeedAdc(1200U);
+        MockPeripherals_FeedAdc(1620U);
         now += 10U;
         AppBackend_Tick(now);
     }
     mock_hw.button_pressed = false;
     for (int i = 0; i < 4; i++) {
-        MockPeripherals_FeedAdc(1200U);
+        MockPeripherals_FeedAdc(1620U);
         now += 10U;
         AppBackend_Tick(now);
     }
@@ -63,7 +63,7 @@ int main()
     assert(listener.lastEvent == APP_UI_EVENT_SHORT_PRESS);
     assert(listener.lastSnapshot.mq6_ok == true);
     assert(listener.lastSnapshot.gas_level == GAS_LEVEL_SAFE);
-    assert(listener.lastSnapshot.ppm >= 50U && listener.lastSnapshot.ppm <= 90U);
+    assert(listener.lastSnapshot.ppm >= 40U && listener.lastSnapshot.ppm <= 70U);
 
     uint16_t hist[10];
     assert(model.getGraphHistory(hist, 10U) <= 10U);

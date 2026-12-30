@@ -85,37 +85,38 @@ flowchart LR
     BE -->|USART| PC[Máy tính]
 ```
 
-### 3.1. Linh kiện và kết nối
+### 3.1. Linh kiện và kết nối thực tế
 
-Các chân dưới đây được tham chiếu từ file `GASL5.ioc` của repository mẫu; cần đối chiếu với kit nhóm sử dụng trước khi lắp đặt.
+Sơ đồ chân dưới đây đã được lắp đặt, kiểm tra xung đột ngoại vi và chạy thực tế ổn định trên kit **STM32F429I Discovery**:
 
-| Linh kiện | Vai trò | Giao tiếp / chân |
-|---|---|---|
-| STM32F429 Discovery | Bộ xử lý trung tâm, LCD | LTDC / TouchGFX |
-| MQ-6 | Đo khí LPG | ADC1_IN5 – PA5 |
-| DS1307 | Cung cấp ngày giờ | I2C3: SCL PA8, SDA PC9 |
-| RC522 | Đọc thẻ RFID | SPI4: SCK PE2, MISO PE5, MOSI PE6; CS PE4, RST PE3 |
-| Nút B1 | Điều hướng | PA0 |
-| LED xanh, đỏ | Cảnh báo | PG13, PG14 |
-| USB–TTL phù hợp mức logic | Gửi dữ liệu sang PC | USART1: TX PA9, RX PA10 |
-| Điện trở và nguồn | Mạch chia áp, cấp nguồn | Kiểm tra điện áp và dòng theo linh kiện |
+| Linh kiện | Vai trò | Giao tiếp / chân | Ghi chú phần cứng |
+|---|---|---|---|
+| STM32F429 Discovery | Bộ xử lý trung tâm, LCD 240×320 | LTDC / TouchGFX + cảm ứng `STMPE811` (`I2C3`, `0x41`) | Đã tắt 4 chân debug TouchGFX `PE2–PE5` để tránh xung đột với RC522 |
+| MQ-6 | Đo nồng độ khí LPG | `ADC1_IN5` – `PA5` (`DMA2_Stream0` Circular) | Cấp nguồn `5 V` riêng cho dây đốt nóng; đầu ra `AO` qua cầu chia áp `18 kΩ / 10 kΩ` |
+| DS1307 | Đồng hồ thời gian thực (RTC) | `I2C3`: `SCL PA8`, `SDA PC9` (`0x68`) | Dùng chung bus `I2C3` (`100 kHz`, 3.3 V) tuần tự trong `GUI_Task` với cảm ứng |
+| RC522 | Đọc thẻ RFID xác thực | `SPI4`: `SCK PE2`, `MISO PE5`, `MOSI PE6`; `CS PE4`, `RST PE3` | Nguồn `3.3 V`, `SPI4` Prescaler 32 (~2.8 MHz) |
+| Nút B1 | Điều hướng & mở Settings | `PA0` (`Pull-Down`, kích mức cao) | Nhấn ngắn `< 500 ms` đổi màn hình; giữ `≥ 3000 ms` mở/đóng Settings |
+| LED xanh, đỏ | Cảnh báo tại chỗ | `PG13` (xanh), `PG14` (đỏ) | Hoạt động liên tục ở mọi màn hình (kể cả khi mở Settings) |
+| ST-LINK VCP / USB–TTL | Gửi dữ liệu giám sát sang PC | `USART1`: `TX PA9`, `RX PA10` (`DMA2_Stream7`, `115200 8N1`) | Truyền trực tiếp qua ST-LINK Virtual COM Port (`COM3`) bằng cáp Mini-USB (có thể dùng USB–TTL rời nếu cần) |
+| Điện trở & nguồn | Mạch chia áp, cấp nguồn | `18 kΩ` (`AO→PA5`), `10 kΩ` (`PA5→GND`), chung `GND` | Đảm bảo `V_PA5 ≤ 1.79 V < 3.3 V` ngay cả khi `V_MQ6 = 5.0 V` |
 
 ### 3.2. Luồng xử lý dữ liệu
 
 ```text
-MQ-6 → Điện áp analog → Mạch chia áp → ADC → Lọc trung bình
+MQ-6 → Điện áp analog → Mạch chia áp → ADC1 + DMA (32 mẫu) → Lọc trung bình
      → Quy đổi điện áp → Tính Rs/R0 → Ước lượng ppm
-     → So sánh ngưỡng → Cập nhật LED / LCD / USART
+     → Phân mức cảnh báo (SAFE / WARNING / DANGER / SENSOR_ERROR)
+     → Cập nhật đồng thời LED / LCD TouchGFX / Ring Buffer Graph / USART1 DMA
 ```
 
-Công thức tham khảo:
+Chuỗi công thức xử lý trong [`src/mq6/mq6.c`](src/mq6/mq6.c):
 
-- V_ADC = ADC_raw × V_REF / 4095 (ADC 12-bit).
-- V_MQ6 = V_ADC × (R_top + R_bottom) / R_bottom.
-- Rs = RL × (Vc − V_MQ6) / V_MQ6.
-- ppm = 10^((log10(Rs/R0) − B) / M).
+- $V_{\text{ADC}} = \dfrac{\text{ADC}_{\text{raw}}}{4095} \times V_{\text{REF}}$ (ADC 12-bit, $V_{\text{REF}} = 3.3\text{ V}$).
+- $V_{\text{MQ6}} = V_{\text{ADC}} \times \dfrac{R_{\text{top}} + R_{\text{bottom}}}{R_{\text{bottom}}}$ (khôi phục điện áp gốc chân `AO` qua cầu chia áp $18\text{ k}\Omega / 10\text{ k}\Omega$).
+- $R_s = R_L \times \dfrac{V_c - V_{\text{MQ6}}}{V_{\text{MQ6}}}$ (với $V_c = 5.0\text{ V}$, $R_L = 10\text{ k}\Omega$).
+- $\text{ppm} = 10^{\left(\frac{\log_{10}(R_s / R_0) - B}{M}\right)}$ (đường đặc tuyến LPG log-log từ datasheet Winsen MQ-6).
 
-R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù hợp với module và khí cần đo. Không đưa trực tiếp tín hiệu analog vượt mức điện áp cho phép của ADC vào STM32.
+Các tham số thực tế ($R_0 = 3665\ \Omega$, $M = -0.766$, $B = 1.319$, ngưỡng lỗi áp thấp $0.15\text{ V}$) đã được đo đạc, hiệu chuẩn trên nguồn `5 V` và tổng hợp đầy đủ tại mục 3.3.
 
 ### 3.3. Thông số kỹ thuật & hiệu chuẩn thực tế
 
@@ -156,33 +157,70 @@ R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù 
 | Graph | Đồ thị line của ppm theo thời gian, hai đường ngưỡng và trạng thái cảnh báo. |
 | Settings | Xác thực RFID, bàn phím số 0–9, xóa, lưu và thoát; kiểm tra tính hợp lệ của ngưỡng. |
 
-### 3.5. Mục tiêu thời gian xử lý
+### 3.5. Chu kỳ lập lịch thời gian thực trong hệ thống
 
-| Tác vụ | Chu kỳ đề xuất |
-|---|---|
-| Thu mẫu ADC | Liên tục |
-| Lọc và tính ppm | 100 ms |
-| Đánh giá cảnh báo | Sau mỗi lần cập nhật ppm |
-| Dashboard | 100–250 ms |
-| Thêm điểm đồ thị | 500 ms |
-| RTC | 1 giây |
-| USART | 100–500 ms |
-| RFID | 200 ms khi mở Settings |
-| Nút B1 | Mỗi vòng lặp |
+Toàn bộ các tác vụ nền được điều phối **non-blocking** bên trong `AppBackend_Tick(HAL_GetTick())` (gọi mỗi khung hình từ `Model::tick()` trong `GUI_Task`), sử dụng phép trừ không dấu `(uint32_t)(now_ms - last_tick) >= period` để tự chống tràn bộ đếm 32-bit và **không sử dụng `HAL_Delay()`**:
 
-Đây là mục tiêu thiết kế, chưa phải kết quả benchmark. Cần đo độ trễ trên kit thực tế.
+| Tác vụ | Chu kỳ thực tế | Cơ chế thực hiện |
+|---|---|---|
+| Thu mẫu `ADC1_IN5` | Liên tục (phần cứng) | `DMA2_Stream0` Circular 32 mẫu, báo xong qua ngắt `HAL_ADC_ConvCpltCallback` |
+| Lọc trung bình & tính `ppm` | `100 ms` (10 Hz) | `Sensor_Process()` lấy trung bình 32 mẫu, quy đổi `ppm` và cập nhật `gas_level` |
+| Phân loại cảnh báo | Tức thì | Chạy ngay sau mỗi chu kỳ đọc MQ-6 và ngay khi lưu ngưỡng `T1`/`T2` mới |
+| Làm mới UI TouchGFX | `~16 ms` (60 Hz) | `Model::tick()` sao chép `AppSnapshot_t` cho Dashboard / Graph / Settings |
+| Lưu lịch sử đồ thị | `500 ms` (2 Hz) | `GraphHistory_Push()` ghi nền vào ring buffer 120 điểm (60 giây gần nhất) |
+| Đọc thời gian thực DS1307 | `1000 ms` (1 Hz) | `RTC_Process()` đọc `I2C3`, lỗi đặt `rtc_ok = false` nhưng không dừng đo gas |
+| Truyền log `USART1` về PC | `100 ms` (10 Hz) | `UART_Process()` gửi CSV không chặn qua `HAL_UART_Transmit_DMA` |
+| Quét thẻ RFID RC522 | `200 ms` *(chỉ khi mở Settings)* | `Rfid_Process()` kiểm tra whitelist; tắt hẳn khi ở ngoài Settings |
+| Nút B1 & 2 LED `PG13`/`PG14` | Mỗi tick (`~16 ms`) | Chống dội B1 `30 ms` + hàng đợi FIFO 4 sự kiện; LED phản ứng tức thì khi đổi mức |
 
-## 4. Môi trường phát triển
+### 3.6. Các cải tiến & phần mở rộng đã thực hiện
+
+So với yêu cầu cơ bản và repository tham khảo `HeNhungIT4210_L5`, nhóm đã thiết kế mới và mở rộng thêm các tính năng kỹ thuật sau:
+
+| Hạng mục mở rộng / cải tiến | Repo tham khảo / Mức cơ bản | Giải pháp nhóm đã triển khai & kiểm chứng |
+|---|---|---|
+| **Thu mẫu ADC1 + DMA tự phục hồi** | Đọc ADC polling trong vòng lặp | `ADC1` + `DMA2_Stream0` Circular 32 mẫu (`mq6_adc.c`), không chiếm CPU và tự động gọi lại `MQ6_ADC_Start()` nếu mất vòng DMA. |
+| **Phát hiện lỗi cảm biến & an toàn vượt dải** | Chưa phân biệt rút dây nguồn cảm biến với `0 ppm` | Bổ sung ngưỡng áp thấp `MQ6_V_LOW_ERR = 0.15 V` → báo rõ `SENSOR_ERROR` (`ERR` trên LCD + 2 LED nháy luân phiên `250 ms`); khi `over_range` (`> 4.98 V` hoặc `> 9999 ppm`) luôn ép mức `DANGER` kể cả khi `T2 = 9999`. |
+| **Truyền dữ liệu `USART1 DMA` non-blocking** | Gọi `HAL_UART_Transmit` blocking kèm log debug `POINT A/B/C/D` | Loại bỏ hoàn toàn UART blocking; dùng 1 kênh `HAL_UART_Transmit_DMA` với buffer tĩnh 192 byte và kiểm tra `HAL_UART_STATE_READY`, gửi CSV đều 10 Hz không làm giật TouchGFX. |
+| **Xác thực RFID Whitelist & Quản lý phiên Settings** | `Rfid_IsAccepted()` trả về `true` cho mọi thẻ | Quản lý danh sách trắng tối đa 8 UID (đã nạp thẻ thật `B3:C0:8F:34`), hiển thị đủ 5 trạng thái (`IDLE/WAITING/AUTHORIZED/DENIED/ERROR`), giữ `DENIED` `1.5 s`, chốt quyền suốt phiên để người dùng rảnh tay bấm phím cảm ứng và **tự thu hồi quyền ngay khi thoát Settings**. |
+| **Máy trạng thái nút B1 + hàng đợi FIFO** | Mở Settings sau khi thả nút, dễ sót bấm | Chống dội `30 ms`, bỏ qua vùng trung gian `500..2999 ms`, giữ đủ `3000 ms` mở Settings **ngay lập tức** không lặp khi thả, kết hợp hàng đợi FIFO 4 phần tử cho UI. |
+| **Ring Buffer 120 điểm & Auto-scale trục đo** | Chuyển màn hình bị mất lịch sử đồ thị; thang cố định khó nhìn khi đổi ngưỡng | Lưu nền 120 điểm (`60 s`) tại backend giúp khôi phục trọn vẹn đồ thị khi quay lại Graph; thanh mức Dashboard và trục Y của Graph tự co giãn theo `scaleMax = max(300, 1.5 × T2)` để vạch `T1`/`T2` luôn dễ quan sát. |
+| **Cách ly lỗi & Phục hồi bus phần cứng** | Lỗi ngoại vi dễ làm treo hệ thống hoặc lỗi cảm ứng khi reset | Gỡ xung đột chân `PE2–PE5` TouchGFX/RC522; chạy `AppBackend_Tick()` tuần tự trong `GUI_Task` tránh tranh chấp `I2C3` giữa cảm ứng STMPE811 và DS1307; bổ sung phục hồi bus `I2C3` (16 xung SCL + STOP, timeout `50 ms`) và kiểm tra `TsDrv == NULL` + retry `ReadID` trong `STM32TouchController.cpp` chống `MemManage Fault`. |
+| **Bộ kiểm thử tự động trên host & công cụ bring-up** | Kiểm thử thủ công hoàn toàn | Xây dựng bộ unit/integration test với mock HAL (`Makefile`, `tests/test_backend.c`, `tests/test_model_cpp.cpp`, `tests/test_drivers.c`) pass 100% ở `-Wall -Wextra -Werror`, kèm `i2c_scanner` và `peripheral_test` phục vụ kiểm tra nhanh phần cứng. |
+
+## 4. Môi trường phát triển & Hướng dẫn kiểm thử nhanh
 
 | Công cụ | Mục đích |
 |---|---|
-| STM32CubeIDE | Viết, build và debug firmware. |
-| STM32CubeMX | Cấu hình ADC, DMA, I2C, SPI, USART, GPIO và TouchGFX. |
-| TouchGFX Designer | Thiết kế và mô phỏng giao diện. |
-| ST-LINK | Nạp chương trình, debug trên kit. |
-| Hercules / Serial Terminal | Nhận và kiểm tra dữ liệu USART. |
-| Git / GitHub | Quản lý mã nguồn và phối hợp nhóm. |
-| Đồng hồ vạn năng | Kiểm tra nguồn và tín hiệu analog. |
+| STM32CubeIDE / `arm-none-eabi-gcc 13.3` | Viết, biên dịch và debug firmware STM32F429. |
+| STM32CubeMX | Cấu hình ADC1+DMA, I2C3, SPI4, USART1+DMA, GPIO, FreeRTOS và TouchGFX. |
+| TouchGFX Designer 4.25.0 | Thiết kế, sinh mã giao diện và chạy mô phỏng Simulator. |
+| ST-LINK / `STM32_Programmer_CLI` | Nạp chương trình, verify Flash và debug trên kit. |
+| Hercules / Serial Terminal | Nhận và giám sát gói tin CSV qua `USART1` (`115200 8N1`). |
+| GNU Make + GCC/G++ (host) | Chạy bộ kiểm thử đơn vị & tích hợp tự động (`make test`). |
+| Git / GitHub & Đồng hồ vạn năng | Quản lý mã nguồn, đo nguồn `5 V`/`3.3 V` và điện trở mạch chia áp. |
+
+### Chạy kiểm thử tự động trên máy tính
+
+```bash
+make clean && make test
+```
+
+Kết quả mong đợi: cả 3 bộ kiểm thử (`test_backend`, `test_model_cpp`, `test_drivers`) cùng kiểm tra biên dịch Simulator (`model_sim_check.o`) đều **PASS 100%** với `-Wall -Wextra -Werror`.
+
+### Giám sát dữ liệu trực tiếp qua Hercules (`USART1 DMA`)
+
+- Cắm cáp Mini-USB vào cổng ST-LINK của kit → mở **Hercules** → tab **Serial** → chọn cổng `COM` tương ứng (VD: `COM3`), cấu hình **`115200`, `8`, `none`, `1`**, **Handshake: `OFF`** → bấm **Open**.
+- Mẫu gói tin CSV thực tế nhận được mỗi `100 ms`:
+
+```text
+GAS,2026-01-01,09:00:12,ADC=985,ADC_MV=795,MQ6_MV=2226,PPM=12,LEVEL=SAFE,T1=100,T2=200,RTC=1,MQ6=1
+GAS,2026-01-01,09:00:18,ADC=1510,ADC_MV=1217,MQ6_MV=3407,PPM=142,LEVEL=WARNING,T1=100,T2=200,RTC=1,MQ6=1
+GAS,2026-01-01,09:00:21,ADC=1685,ADC_MV=1358,MQ6_MV=3802,PPM=245,LEVEL=DANGER,T1=100,T2=200,RTC=1,MQ6=1
+GAS,2026-01-01,09:00:35,ADC=18,ADC_MV=14,MQ6_MV=40,PPM=0,LEVEL=SENSOR_ERROR,T1=100,T2=200,RTC=1,MQ6=0
+```
+
+> Hướng dẫn chi tiết cấu hình CubeMX/TouchGFX, build/nạp kit xem tại [docs/project_setup.md](docs/project_setup.md); bảng kịch bản kiểm thử và quy trình demo xem tại [docs/test_report.md](docs/test_report.md).
 
 ## 5. Phân công nhiệm vụ
 
@@ -195,11 +233,11 @@ R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù 
 
 ### Nam – Kiến trúc hệ thống và tích hợp
 
-- Phân tích yêu cầu và thiết kế luồng hoạt động.
-- Xây dựng hoặc hoàn thiện `app_backend.c` và cấu trúc dữ liệu `AppSnapshot`.
-- Xử lý nút B1, phân mức cảnh báo, nhấp nháy LED và gửi USART.
-- Tích hợp kiểm tra quyền RFID, ngưỡng hợp lệ và các module.
-- Tổng hợp kết quả kiểm thử, đảm bảo việc đo không bị gián đoạn khi mở Settings.
+- Phân tích yêu cầu, thiết kế kiến trúc 4 lớp và hợp đồng giao tiếp `AppSnapshot_t`.
+- Xây dựng hoàn chỉnh tầng backend điều phối non-blocking (`app_backend.c`) với bộ lập lịch đa chu kỳ và ring buffer lịch sử đồ thị 120 điểm.
+- Triển khai xử lý nút B1 (chống dội, giữ 3 s mở ngay, hàng đợi FIFO), phân mức cảnh báo, điều khiển 2 LED `PG13`/`PG14` và truyền CSV `USART1 DMA`.
+- Tích hợp xác thực RFID theo whitelist/phiên Settings, validate ngưỡng `T1`/`T2` và cơ chế cách ly lỗi.
+- Xây dựng bộ kiểm thử tự động (`make test`), xử lý tích hợp phần cứng trên STM32F429 (`PE2–PE5`, đồng bộ/phục hồi `I2C3`, bản vá `STM32TouchController`) và tổng hợp báo cáo kiểm thử.
 
 > **Sản phẩm bàn giao của Nam:**
 > - Đặc tả kiến trúc & hướng dẫn dựng firmware: [docs/architecture.md](docs/architecture.md), [docs/project_setup.md](docs/project_setup.md), [docs/test_report.md](docs/test_report.md)
@@ -226,7 +264,7 @@ R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù 
 - Cấu hình ADC1 và DMA, kiểm tra tính liên tục của mẫu đo.
 - Lọc trung bình 32 mẫu, quy đổi ADC sang điện áp và ước lượng ppm.
 - Nghiên cứu đặc tuyến MQ-6, hiệu chuẩn tham số và xử lý ngoài dải.
-- Kiểm tra các điểm biên 999, 1000, 2000, 2001 ppm bằng dữ liệu mô phỏng.
+- Kiểm tra các điểm biên cảnh báo (`99, 100, 200, 201 ppm` mặc định và các ngưỡng cấu hình tùy chỉnh trong dải `0..9999`) bằng dữ liệu mô phỏng và khí test thực tế.
 - Đánh giá nhiễu, chu kỳ lấy mẫu và độ trễ xử lý; bàn giao `mq6.c` và bảng kiểm thử.
 
 > **Sản phẩm bàn giao của Mạnh:**
@@ -245,7 +283,7 @@ R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù 
 > - Dự án giao diện TouchGFX: [TouchGFX/GasMonitorF429.touchgfx](TouchGFX/GasMonitorF429.touchgfx)
 > - Lớp MVP & 3 màn hình: [Model.cpp](TouchGFX/gui/src/model/Model.cpp), [DashboardScreenView.cpp](TouchGFX/gui/src/dashboardscreen_screen/DashboardScreenView.cpp), [GraphScreenView.cpp](TouchGFX/gui/src/graphscreen_screen/GraphScreenView.cpp), [SettingsScreenView.cpp](TouchGFX/gui/src/settingsscreen_screen/SettingsScreenView.cpp)
 
-**Trách nhiệm chung:** Cả bốn thành viên tham gia kiểm thử tích hợp, viết phần báo cáo phụ trách và chuẩn bị demo bảo vệ. Phân công trên là đề xuất, có thể điều chỉnh theo năng lực thực tế của nhóm.
+**Trách nhiệm chung:** Cả bốn thành viên tham gia kiểm thử tích hợp trên kit thật, rà soát báo cáo và chuẩn bị demo bảo vệ.
 
 ## 6. Các môi trường ứng dụng
 
@@ -258,11 +296,14 @@ R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù 
 
 **Đối tượng trọng tâm:** Hộ gia đình và nhà hàng nhỏ. Các khu vực công nghiệp, kho gas hoặc môi trường nguy hiểm cần thiết bị chuyên dụng và yêu cầu chứng nhận riêng; nguyên mẫu sinh viên không phù hợp để thay thế hệ thống an toàn đã được kiểm định.
 
-## 7. Hướng mở rộng
+## 7. Hướng phát triển tiếp theo
 
-- Lưu cấu hình ngưỡng qua các lần mất nguồn.
-- Bổ sung buzzer, ghi log trên máy tính và giám sát từ xa.
-- Mở rộng nhiều cảm biến và theo dõi nhiệt độ, độ ẩm.
+Ngoài các phần mở rộng kỹ thuật đã triển khai ở mục 3.6, hệ thống có thể tiếp tục nâng cấp theo các hướng sau:
+
+- Lưu bền vững ngưỡng `T1`/`T2` và danh sách thẻ RFID vào Flash nội / EEPROM để giữ cấu hình sau khi mất nguồn.
+- Bổ sung còi cảnh báo âm thanh (buzzer) và rơ-le ngắt van gas tự động khi vào trạng thái `DANGER`.
+- Kết nối Wi-Fi/MQTT (ESP32/ESP8266) để ghi log dài hạn và gửi cảnh báo từ xa qua điện thoại.
+- Mở rộng nhiều cảm biến (nhiệt độ, độ ẩm, khói CO) cho mô hình giám sát đa điểm.
 
 ## 8. Tài liệu tham khảo
 

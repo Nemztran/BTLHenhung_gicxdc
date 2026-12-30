@@ -117,7 +117,38 @@ Công thức tham khảo:
 
 R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù hợp với module và khí cần đo. Không đưa trực tiếp tín hiệu analog vượt mức điện áp cho phép của ADC vào STM32.
 
-### 3.3. Thiết kế giao diện
+### 3.3. Thông số kỹ thuật & hiệu chuẩn thực tế
+
+#### Thông số mạch, cảm biến MQ-6 & ngoại vi
+
+| Nhóm | Thông số | Giá trị áp dụng | Ghi chú |
+|---|---|---|---|
+| **ADC1 + DMA** | Độ phân giải / mẫu lọc | 12-bit (`0..4095`), **32 mẫu** | `PA5` (`ADC1_IN5`), `DMA2_Stream0` Circular, Sampling Time `480 cycles` |
+| **Mạch chia áp** | `MQ6_R_TOP` / `MQ6_R_BOTTOM` | `18 kΩ` / `10 kΩ` | Hệ số chia `10/28 ≈ 0.357` → khi `V_MQ6 = 5.0 V`, `V_PA5 ≈ 1.79 V` (an toàn `< 3.3 V`) |
+| **Cảm biến MQ-6** | `MQ6_VC` / `MQ6_VREF` | `5.0 V` / `3.3 V` | Bắt buộc cấp đủ `5 V` cho dây đốt nóng (`~33 Ω / ~150 mA`) để cảm biến ổn định |
+| **Đặc tuyến MQ-6** | `MQ6_RL` / `MQ6_R0` / `M` / `B` | `10 kΩ` / `3665 Ω` / `-0.766` / `1.319` | Đường C₃H₈ (Winsen MQ-6 Fig. 3); `MQ6_R0` đã hiệu chuẩn theo nền thực tế |
+| **Phát hiện lỗi MQ-6** | Áp thấp / Vượt dải | `< 0.15 V` (`SENSOR_ERROR`) / `> 4.98 V` hoặc `> 9999 ppm` (`DANGER`) | Tránh hiểu nhầm mất nguồn cảm biến thành `0 ppm / SAFE` |
+| **Ngưỡng cảnh báo** | `T1` / `T2` mặc định | **`100 ppm`** / **`200 ppm`** | Cho phép chỉnh `0 <= T1 < T2 <= 9999` qua Settings; `ppm == T2` thuộc `WARNING` |
+| **Nút B1 (`PA0`)** | Chống dội / Ngắn / Giữ | `30 ms` / `< 500 ms` / `≥ 3000 ms` | Hàng đợi FIFO 4 sự kiện; giữ 3 s mở Settings ngay, không lặp khi thả |
+| **LED `PG13`/`PG14`** | Chu kỳ nhấp nháy | `SAFE`: xanh sáng; `WARNING`: `500 ms`; `DANGER`: `125 ms`; `ERROR`: luân phiên `250 ms` | Hoạt động liên tục ở mọi màn hình (kể cả khi mở Settings) |
+| **RFID (`SPI4`)** | Thẻ được cấp quyền | UID **`B3:C0:8F:34`** (4 byte) | Hỗ trợ tối đa 8 thẻ (`APP_RFID_MAX_ALLOWED_CARDS`); `SPI4` Prescaler 32 (~2.8 MHz) |
+| **RTC (`I2C3`)** | DS1307 + cảm ứng STMPE811 | `100 kHz` (7-bit: `0x68` & `0x41`) | Dùng chung `I2C3` mức 3.3 V; hỗ trợ phục hồi bus khi lỗi |
+| **USART1 (`DMA`)** | Cấu hình & chu kỳ | `115200 8N1`, **`100 ms`**, `DMA2_Stream7` | Định dạng CSV: `GAS,YYYY-MM-DD,HH:MM:SS,ADC=...,ADC_MV=...,MQ6_MV=...,PPM=...,LEVEL=...,T1=...,T2=...,RTC=...,MQ6=...` |
+| **Lịch sử Graph** | Ring buffer | **120 điểm** × `500 ms` = **60 giây** | Lưu tại backend, không bị xóa khi chuyển màn hình |
+
+#### Tài nguyên & kết quả đo thực tế trên kit STM32F429I Discovery
+
+- **Biên dịch (`arm-none-eabi-gcc 13.3`, TouchGFX 4.25.0):**
+  - **FLASH:** `227.6 KB / 2 MB` (`10.85%`)
+  - **RAM:** `84 KB / 192 KB` (`43.75%`)
+  - **SDRAM:** `450 KB / 8 MB` (`5.49%`, framebuffer LCD 240×320 16-bit)
+- **Kiểm thử tự động trên host (`make test`):** **PASS 100%** (0 lỗi, 0 cảnh báo ở `-Wall -Wextra -Werror`) — chi tiết tại [docs/test_report.md](docs/test_report.md).
+- **Đo thực tế trên kit (nguồn MQ-6 `5 V` ổn định, `COM3 115200 8N1`):**
+  - **Không khí sạch:** `ADC ≈ 985`, `ADC_MV ≈ 795 mV`, `MQ6_MV ≈ 2.22 V`, **`PPM ≈ 11–12 ppm` (`LEVEL=SAFE`)**.
+  - **Nguồn khí test (bật lửa):** tăng vượt **`T1 = 100 ppm` (`WARNING`)** và **`T2 = 200 ppm` (`DANGER`, ghi nhận `240+ ppm`)**, sau khi quạt thoáng hồi về `SAFE`.
+  - **Xác thực RFID & cảm ứng:** nhận thẻ `B3:C0:8F:34` (`AUTHORIZED`), chặn thẻ lạ (`DENIED`), lưu ngưỡng mới bằng bàn phím cảm ứng và cập nhật tức thì lên LCD/UART.
+
+### 3.4. Thiết kế giao diện
 
 | Màn hình | Nội dung |
 |---|---|
@@ -125,7 +156,7 @@ R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù 
 | Graph | Đồ thị line của ppm theo thời gian, hai đường ngưỡng và trạng thái cảnh báo. |
 | Settings | Xác thực RFID, bàn phím số 0–9, xóa, lưu và thoát; kiểm tra tính hợp lệ của ngưỡng. |
 
-### 3.4. Mục tiêu thời gian xử lý
+### 3.5. Mục tiêu thời gian xử lý
 
 | Tác vụ | Chu kỳ đề xuất |
 |---|---|

@@ -60,7 +60,9 @@ Các số này nằm ở đầu `mq6.c`. Thay xong số nào thì đổi `[ ]` t
 | [ ] | `MQ6_RL` | 10000 Ω | Đo điện trở tải trên module MQ-6 |
 | [ ] | `MQ6_VREF` | 3.3 V | Đo chân nguồn 3V của kit |
 | [ ] | `MQ6_VC` | 5.0 V | Đo nguồn cấp cho MQ-6 |
-| [ ] | `MQ6_R0` | 10000 Ω | Đo sau cùng, theo các bước bên dưới |
+| [x] | `MQ6_R0` | 3665 Ω | Đã hiệu chuẩn theo nền thực tế của module (không khí sạch `~11–12 ppm` ở nguồn `5 V`) |
+
+> Lưu ý: Ngưỡng phát hiện lỗi cảm biến áp thấp `MQ6_V_LOW_ERR` trong `mq6.c` được đặt `0.15 V` (ngưỡng vượt dải trên giữ ở `Vc - 0.02 V = 4.98 V`).
 
 Cách đo `MQ6_R0` (điện trở của cảm biến trong không khí sạch):
 

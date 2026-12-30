@@ -28,15 +28,16 @@ make clean && make test
 - **Toolchain:** `arm-none-eabi-gcc 13.3.1` (STM32CubeIDE 2.0.0) + TouchGFX 4.25.0 + STM32CubeProgrammer CLI v2.21.0
 - **Board kiểm thử:** `32F429IDISCOVERY` (STM32F429ZIT6, ST-LINK V2J48M35)
 - **Mức sử dụng bộ nhớ:**
-  - **FLASH:** `~227 KB / 2 MB` (`~10.8%`)
-  - **RAM:** `~86 KB / 192 KB` (`~43.8%`)
+  - **FLASH:** `227.6 KB / 2 MB` (`10.85%`)
+  - **RAM:** `84 KB / 192 KB` (`43.75%`)
   - **SDRAM:** `450 KB / 8 MB` (`5.49%`, framebuffer TouchGFX 240×320 RGB565)
+- **Thông số firmware đã nạp:** `T1 = 100 ppm`, `T2 = 200 ppm`, `MQ6_R0 = 3665 Ω`, `MQ6_V_LOW_ERR = 0.15 V`, RFID whitelist `B3:C0:8F:34`.
 - **Trạng thái nạp:** `Download verified successfully` (địa chỉ `0x08000000`, 0 lỗi, 0 cảnh báo mã ứng dụng).
-- **Xác minh thực tế qua `USART1` (ST-LINK Virtual COM Port `115200 8N1`):**
-  - Đọc thành công **DS1307 RTC** (`RTC=1`, đồng hồ tăng đều từng giây).
-  - Đọc thành công **ADC1 + DMA** cho MQ-6 (`MQ6=1`, lấy mẫu liên tục).
-  - Nhận thành công **RC522** qua `SPI4` (`RC522=1`), đọc được UID thẻ thật **`B3:C0:8F:34`**.
-  - Kiểm thử thành công cảm ứng trên **SettingsScreen**, xác thực thẻ `B3:C0:8F:34` và lưu ngưỡng mới (`T1=800, T2=2000`) phản ánh trực tiếp trên LCD và bản tin UART.
+- **Xác minh thực tế qua `USART1` (ST-LINK Virtual COM Port `115200 8N1`, chu kỳ `100 ms`):**
+  - **Không khí sạch (MQ-6 cấp nguồn `5 V` ổn định):** `ADC ≈ 985`, `ADC_MV ≈ 795 mV`, `MQ6_MV ≈ 2.22 V`, **`PPM ≈ 11–12 ppm` (`LEVEL=SAFE`, `MQ6=1`)**.
+  - **Test nguồn khí (bật lửa không đánh lửa):** tăng mượt qua `T1 = 100` (`WARNING`, 2 LED nháy chậm `500 ms`) và vượt `T2 = 200` (`DANGER`, ghi nhận `240+ ppm`, 2 LED nháy nhanh `125 ms`), sau đó hồi về `SAFE`.
+  - **DS1307 RTC:** đọc thành công (`RTC=1`, đồng hồ tăng đều từng giây).
+  - **RC522 & cảm ứng SettingsScreen:** đọc được thẻ thật **`B3:C0:8F:34`**, xác thực `AUTHORIZED`, nhập và lưu ngưỡng mới trực tiếp trên màn hình cảm ứng.
 
 ---
 
@@ -52,10 +53,10 @@ make clean && make test
 | **TC-05** | Điều hướng | Nút B1: bỏ nhiễu `<30 ms`, nhấn ngắn `<500 ms`, giữ `3000 ms` (`FR07`, `FR08`) | Nhấn ngắn đổi Dashboard/Graph; giữ 3 s mở Settings ngay không lặp | `[x]` *(Host + Kit)* |
 | **TC-06** | Bảo mật & UI | RFID whitelist (`B3:C0:8F:34`) & bàn phím cảm ứng `0000–9999` (`FR09`, `FR10`) | Chặn khi chưa quét/thẻ lạ; thẻ hợp lệ cho lưu `0 <= T1 < T2 <= 9999`; tự khóa khi thoát | `[x]` *(Host + Kit)* |
 | **TC-07** | Cảnh báo | 2 LED `PG13`/`PG14` nhấp nháy ở cả 3 màn hình (`FR11`) | SAFE xanh sáng; WARNING nháy 500 ms; DANGER nháy 125 ms; lỗi nháy luân phiên 250 ms | `[x]` *(Host + Kit)* |
-| **FT-01** | Chịu lỗi | Mất nguồn/tín hiệu MQ-6 (`V_MQ6 < 0.02 V`) | Báo `ERR` / `SENSOR ERR`, 2 LED nháy luân phiên, không báo nhầm SAFE | `[x]` *(Host test)* |
+| **FT-01** | Chịu lỗi | Mất nguồn/tín hiệu MQ-6 (`V_MQ6 < 0.15 V`) | Báo `ERR` / `SENSOR ERR`, 2 LED nháy luân phiên, không báo nhầm SAFE | `[x]` *(Host + Kit)* |
 | **FT-02** | Chịu lỗi | Rút nóng DS1307 hoặc RC522 | Hiển thị `RTC ERR` / `RFID: ERROR`, đo gas, LED & UART vẫn chạy bình thường | `[x]` *(Host + Kit)* |
-| **RT-01** | Hiệu chuẩn | Hiệu chuẩn `MQ6_R0` theo điện trở thực tế và thử với nguồn khí demo | Giá trị ppm phản hồi ổn định qua mốc `T1`, `T2` | `[ ]` *(cần hiệu chuẩn trên cảm biến thật)* |
-| **RT-02** | Ổn định | Chạy liên tục (soak test) 30–60 phút & đo timing tổng hợp | Không treo, không reset, log UART liên tục ~100 ms | `[ ]` *(thực hiện trước buổi bảo vệ)* |
+| **RT-01** | Hiệu chuẩn | Hiệu chuẩn `MQ6_R0 = 3665 Ω` & test với nguồn khí bật lửa ở nguồn `5 V` | Không khí sạch `~11–12 ppm` (`SAFE`); bật lửa vượt `T1=100` (`WARNING`) & `T2=200` (`DANGER`) | `[x]` *(Kit)* |
+| **RT-02** | Ổn định | Chạy liên tục (soak test) 30–60 phút & đo timing tổng hợp | Không treo, không reset, log UART liên tục `100 ms` | `[ ]` *(thực hiện trước buổi bảo vệ)* |
 
 ---
 

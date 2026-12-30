@@ -46,6 +46,7 @@ uint8_t BSP_TS_Init(uint16_t XSize, uint16_t YSize);
 void    BSP_TS_GetState(TS_StateTypeDef* TsState);
 
 extern "C" uint8_t isRevD; /* Applicable only for STM32F429I DISCOVERY REVD and above */
+extern "C" void IOE_Delay(uint32_t Delay);
 
 void STM32TouchController::init()
 {
@@ -94,13 +95,18 @@ uint8_t BSP_TS_Init(uint16_t XSize, uint16_t YSize)
     TsXBoundary = XSize;
     TsYBoundary = YSize;
 
-    /* Read ID and verify if the IO expander is ready */
-    if (stmpe811_ts_drv.ReadID(TS_I2C_ADDRESS) == STMPE811_ID)
+    /* Read ID and verify if the IO expander is ready (retry on reset recovery) */
+    for (int attempt = 0; attempt < 5; attempt++)
     {
-        /* Initialize the TS driver structure */
-        TsDrv = &stmpe811_ts_drv;
+        if (stmpe811_ts_drv.ReadID(TS_I2C_ADDRESS) == STMPE811_ID)
+        {
+            /* Initialize the TS driver structure */
+            TsDrv = &stmpe811_ts_drv;
 
-        ret = TS_OK;
+            ret = TS_OK;
+            break;
+        }
+        IOE_Delay(10);
     }
 
     if (ret == TS_OK)
@@ -121,6 +127,12 @@ void BSP_TS_GetState(TS_StateTypeDef* TsState)
 {
     static uint32_t _x = 0, _y = 0;
     uint16_t xDiff, yDiff, x, y, xr, yr;
+
+    if (TsDrv == 0)
+    {
+        TsState->TouchDetected = 0;
+        return;
+    }
 
     TsState->TouchDetected = TsDrv->DetectTouch(TS_I2C_ADDRESS);
 

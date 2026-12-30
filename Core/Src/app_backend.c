@@ -33,7 +33,8 @@ extern UART_HandleTypeDef huart1;
  * Bảng UID thẻ được cấp quyền mặc định (thay bằng UID thẻ thật do Kiên đọc từ RC522).
  */
 static const AppRfidUid_t DEFAULT_ALLOWED_UIDS[] = {
-    { .uid = { 0xDE, 0xAD, 0xBE, 0xEF }, .size = 4U }
+    { .uid = { 0xDE, 0xAD, 0xBE, 0xEF }, .size = 4U },
+    { .uid = { 0xB3, 0xC0, 0x8F, 0x34 }, .size = 4U }
 };
 
 static AppSnapshot_t app_snapshot;

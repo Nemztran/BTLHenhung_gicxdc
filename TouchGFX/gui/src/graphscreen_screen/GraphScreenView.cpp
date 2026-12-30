@@ -87,10 +87,10 @@ void GraphScreenView::updateSnapshot(const AppSnapshot_t &snapshot)
                       "T1:%u  T2:%u", snapshot.threshold_1, snapshot.threshold_2);
     txtGraphThresh.invalidate();
 
-    int32_t scaleMax = 3000;
-    if ((int32_t)snapshot.threshold_2 + 500 > scaleMax)
+    int32_t scaleMax = (int32_t)snapshot.threshold_2 + ((int32_t)snapshot.threshold_2 / 2);
+    if (scaleMax < 300)
     {
-        scaleMax = (int32_t)snapshot.threshold_2 + 500;
+        scaleMax = 300;
     }
     if (scaleMax != currentMaxY)
     {

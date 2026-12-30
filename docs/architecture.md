@@ -28,7 +28,7 @@ while (1)
 ## 2. Quy ước điều kiện biên & hành vi hệ thống
 
 ### 2.1. Phân loại mức cảnh báo (`GasLevel_t`)
-- Mặc định: `T1 = 1000 ppm`, `T2 = 2000 ppm`.
+- Mặc định: `T1 = 100 ppm`, `T2 = 200 ppm` (phù hợp demo an toàn với nguồn hơi gas nhỏ từ bật lửa).
 - Ràng buộc cấu hình ngưỡng: `0 <= T1 < T2 <= 9999`, chỉ lưu được khi đã xác thực RFID (`rfid_authorized == true`).
 - Quy tắc phân loại:
   - `sensor_valid == false` → `GAS_LEVEL_SENSOR_ERROR`

@@ -49,11 +49,11 @@ Mục tiêu của nhóm là thiết kế nguyên mẫu có khả năng đo liên
 
 | Mức | Nồng độ ppm ước lượng | Trạng thái minh họa |
 |---|---:|---|
-| 1 | Dưới 1000 | SAFE – dưới ngưỡng demo |
-| 2 | Từ 1000 đến 2000 | WARNING – cảnh báo rò rỉ |
-| 3 | Trên 2000 | DANGER – cảnh báo nguy hiểm |
+| 1 | Dưới 100 | SAFE – dưới ngưỡng demo |
+| 2 | Từ 100 đến 200 | WARNING – cảnh báo rò rỉ |
+| 3 | Trên 200 | DANGER – cảnh báo nguy hiểm |
 
-Đề xuất dùng hai ngưỡng T1 = 1000 và T2 = 2000 ppm mặc định như project tham khảo. Khi chỉnh sửa, cần đảm bảo `0 <= T1 < T2 <= 9999`. Theo cách hiểu đề bài, giá trị đúng bằng T2 thuộc mức WARNING; nhóm cần thống nhất điều kiện biên này giữa code và tài liệu.
+Hai ngưỡng mặc định đặt `T1 = 100` và `T2 = 200 ppm` để thuận tiện kiểm thử demo an toàn bằng hơi gas nhỏ từ bật lửa (có thể cấu hình lại bất kỳ giá trị nào thỏa `0 <= T1 < T2 <= 9999` qua màn hình Settings). Giá trị đúng bằng `T2` thuộc mức `WARNING`.
 
 Các mức trên phục vụ thuật toán và demo, không phải ngưỡng an toàn đã được kiểm định.
 

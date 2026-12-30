@@ -97,10 +97,10 @@ void DashboardScreenView::updateSnapshot(const AppSnapshot_t &snapshot)
 
     const int16_t barX = boxBarBg.getX();
     const int16_t barW = boxBarBg.getWidth();
-    uint32_t scaleMax = 3000U;
-    if ((uint32_t)snapshot.threshold_2 + 500U > scaleMax)
+    uint32_t scaleMax = (uint32_t)snapshot.threshold_2 + ((uint32_t)snapshot.threshold_2 / 2U);
+    if (scaleMax < 300U)
     {
-        scaleMax = (uint32_t)snapshot.threshold_2 + 500U;
+        scaleMax = 300U;
     }
 
     int16_t fillW = 0;

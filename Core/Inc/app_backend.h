@@ -9,8 +9,8 @@ extern "C"
 #include <stdbool.h>
 #include <stdint.h>
 
-#define APP_DEFAULT_THRESHOLD_1    1000U
-#define APP_DEFAULT_THRESHOLD_2    2000U
+#define APP_DEFAULT_THRESHOLD_1    100U
+#define APP_DEFAULT_THRESHOLD_2    200U
 #define APP_THRESHOLD_MAX          9999U
 #define APP_GRAPH_HISTORY_CAPACITY 120U
 #define APP_RFID_MAX_UID_SIZE      10U

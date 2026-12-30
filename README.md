@@ -13,6 +13,19 @@
 
 Mục tiêu của nhóm là thiết kế nguyên mẫu có khả năng đo liên tục, cảnh báo khi vượt ngưỡng, cho phép người dùng cấu hình ngưỡng và truyền dữ liệu về máy tính. Hệ thống hướng đến mô hình ứng dụng tại hộ gia đình, nhà hàng nhỏ và bếp ăn tập thể.
 
+### Cấu trúc repository & tài liệu nhanh
+
+| Thư mục / Tệp | Nội dung |
+|---|---|
+| `Core/Inc/`, `Core/Src/` | Backend ứng dụng (`app_backend`), driver RTC (`ds1307`), RFID (`mfrc522`, `rfid_auth`), quét I2C & bring-up (`i2c_scanner`, `peripheral_test`) |
+| `src/mq6/` | Module thu mẫu ADC1 + DMA (`mq6_adc`) và xử lý tín hiệu/quy đổi ppm MQ-6 (`mq6`) — xem [src/mq6/README.md](src/mq6/README.md) |
+| `TouchGFX/` | Thiết kế giao diện [GasMonitorF429.touchgfx](TouchGFX/GasMonitorF429.touchgfx) (TouchGFX 4.25.0) và mã nguồn MVP (`Model`, `DashboardScreen`, `GraphScreen`, `SettingsScreen`) |
+| `tests/`, [Makefile](Makefile) | Bộ kiểm thử đơn vị & tích hợp trên host (`make test`, pass 100% với `-Wall -Wextra -Werror`) |
+| [docs/architecture.md](docs/architecture.md) | Đặc tả kiến trúc 4 lớp, quy ước biên cảnh báo, định dạng gói tin UART và timing budget |
+| [docs/kien-phan-cung-va-ngoai-vi.md](docs/kien-phan-cung-va-ngoai-vi.md) | BOM, sơ đồ chân, mạch chia áp MQ-6, lưu ý pull-up DS1307 và hướng dẫn lắp mạch |
+| [docs/project_setup.md](docs/project_setup.md) | Checklist tạo project TouchGFX/CubeMX, cấu hình ngoại vi, build và nạp lên kit STM32F429I Discovery |
+| [docs/test_report.md](docs/test_report.md) | Kết quả `make test`, thông số build/nạp trên kit thật, bảng kịch bản kiểm thử và kịch bản demo |
+
 ## 2. Yêu cầu của bài tập lớn
 
 ### 2.1. Yêu cầu chức năng
@@ -157,6 +170,11 @@ R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù 
 - Tích hợp kiểm tra quyền RFID, ngưỡng hợp lệ và các module.
 - Tổng hợp kết quả kiểm thử, đảm bảo việc đo không bị gián đoạn khi mở Settings.
 
+> **Sản phẩm bàn giao của Nam:**
+> - Đặc tả kiến trúc & hướng dẫn dựng firmware: [docs/architecture.md](docs/architecture.md), [docs/project_setup.md](docs/project_setup.md), [docs/test_report.md](docs/test_report.md)
+> - Backend tích hợp: [app_backend.h](Core/Inc/app_backend.h), [app_backend.c](Core/Src/app_backend.c)
+> - Bộ kiểm thử tự động: [Makefile](Makefile), [test_backend.c](tests/test_backend.c), [test_model_cpp.cpp](tests/test_model_cpp.cpp)
+
 ### Kiên – Phần cứng và giao tiếp ngoại vi
 
 - Chuẩn bị STM32F429, MQ-6, DS1307, RC522, dây nối và nguồn.
@@ -180,6 +198,10 @@ R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù 
 - Kiểm tra các điểm biên 999, 1000, 2000, 2001 ppm bằng dữ liệu mô phỏng.
 - Đánh giá nhiễu, chu kỳ lấy mẫu và độ trễ xử lý; bàn giao `mq6.c` và bảng kiểm thử.
 
+> **Sản phẩm bàn giao của Mạnh:**
+> - Mã nguồn & hướng dẫn hiệu chuẩn: [src/mq6/mq6.h](src/mq6/mq6.h), [src/mq6/mq6.c](src/mq6/mq6.c), [src/mq6/mq6_adc.h](src/mq6/mq6_adc.h), [src/mq6/mq6_adc.c](src/mq6/mq6_adc.c), [src/mq6/README.md](src/mq6/README.md)
+> - Tài liệu đặc tuyến & kiểm thử: [docs/MQ6DataSheet.pdf](docs/MQ6DataSheet.pdf), [docs/MQ6Test.pdf](docs/MQ6Test.pdf)
+
 ### Huy – Thiết kế giao diện TouchGFX
 
 - Thiết kế Dashboard hiển thị voltage, ppm, RTC và mức cảnh báo.
@@ -187,6 +209,10 @@ R0, RL và các hệ số M, B cần được xác định, hiệu chuẩn phù 
 - Thiết kế Settings, trạng thái xác thực RFID và bàn phím nhập ngưỡng 4 chữ số.
 - Liên kết giao diện với backend qua Model–View–Presenter.
 - Kiểm thử chuyển màn hình bằng B1, lịch sử đồ thị và lỗi hiển thị.
+
+> **Sản phẩm bàn giao của Huy:**
+> - Dự án giao diện TouchGFX: [TouchGFX/GasMonitorF429.touchgfx](TouchGFX/GasMonitorF429.touchgfx)
+> - Lớp MVP & 3 màn hình: [Model.cpp](TouchGFX/gui/src/model/Model.cpp), [DashboardScreenView.cpp](TouchGFX/gui/src/dashboardscreen_screen/DashboardScreenView.cpp), [GraphScreenView.cpp](TouchGFX/gui/src/graphscreen_screen/GraphScreenView.cpp), [SettingsScreenView.cpp](TouchGFX/gui/src/settingsscreen_screen/SettingsScreenView.cpp)
 
 **Trách nhiệm chung:** Cả bốn thành viên tham gia kiểm thử tích hợp, viết phần báo cáo phụ trách và chuẩn bị demo bảo vệ. Phân công trên là đề xuất, có thể điều chỉnh theo năng lực thực tế của nhóm.
 
@@ -196,15 +222,15 @@ Qua đối chiếu trước đó với README, file cấu hình và các tệp n
 
 | Hạng mục | Công việc cần làm | Phụ trách | Trạng thái |
 |---|---|---|---|
-| ADC + DMA | Kiểm tra luồng mẫu ADC qua DMA. | Mạnh | Đã có ADC DMA và lấy trung bình 32 mẫu. Cần kiểm tra trên kit. |
-| MQ-6 | Hệ số ppm trong code là giá trị ước lượng, cần hiệu chuẩn và xử lý ngoài dải. | Mạnh | Đã có công thức ước lượng ppm. Cần hiệu chuẩn cảm biến. |
-| RFID | Kiểm tra quyền chỉnh ngưỡng theo UID thẻ trong bản demo. | Kiên, Nam | Backend đã kiểm tra danh sách UID. Cần thay UID mẫu bằng UID thẻ thật và thử trên kit. |
-| RTC | Kiểm tra thời gian đúng, duy trì khi reset và báo lỗi khi mất kết nối. | Kiên | **Đã xong driver cải tiến** ([ds1307.c](Core/Src/ds1307.c)); chờ kiểm thử thực tế trên kit. |
-| USART | Kiểm tra truyền liên tục và giảm bản tin debug blocking. | Nam | Backend đã gửi qua DMA. Cần kiểm tra truyền liên tục trên kit. |
-| Graph | Kiểm tra lịch sử đồ thị khi vào lại màn hình. | Huy, Nam | Backend đã lưu lịch sử. Cần thử chuyển màn hình trên kit. |
-| Settings | Kiểm tra nhập 0000–9999, T1 < T2 và thao tác lưu/hủy. | Huy, Nam | Đã có mã nhập và lưu ngưỡng. Cần thử thao tác trên màn hình cảm ứng. |
-| Cảnh báo | Thống nhất điều kiện biên T2, xác minh hai LED hoạt động trong mọi màn hình. | Nam | T2 thuộc WARNING. Cần kiểm tra LED trên cả ba màn hình. |
-| Kiểm thử | Build, nạp firmware và đánh giá trên phần cứng thật. | Cả nhóm | Đã có test mô phỏng backend, MQ-6, TouchGFX Model và driver. Cần thử trên kit. |
+| ADC + DMA | Kiểm tra luồng mẫu ADC qua DMA. | Mạnh | **Đã hoàn thiện & xác minh trên kit** (`MQ6=1`, DMA circular 32 mẫu). |
+| MQ-6 | Hệ số ppm trong code là giá trị ước lượng, cần hiệu chuẩn và xử lý ngoài dải. | Mạnh | Đã xử lý lỗi & vượt dải (`over_range` → `DANGER`); còn bước hiệu chuẩn `MQ6_R0` theo điện trở thực tế. |
+| RFID | Kiểm tra quyền chỉnh ngưỡng theo UID thẻ trong bản demo. | Kiên, Nam | **Đã hoàn thiện & xác minh trên kit** với thẻ thật `B3:C0:8F:34`. |
+| RTC | Kiểm tra thời gian đúng, duy trì khi reset và báo lỗi khi mất kết nối. | Kiên | **Đã hoàn thiện driver cải tiến** ([ds1307.c](Core/Src/ds1307.c)) & xác minh đọc giờ (`RTC=1`) trên kit. |
+| USART | Kiểm tra truyền liên tục và giảm bản tin debug blocking. | Nam | **Đã hoàn thiện & xác minh trên kit** (USART1 DMA `115200 8N1`, 0 lệnh blocking). |
+| Graph | Kiểm tra lịch sử đồ thị khi vào lại màn hình. | Huy, Nam | **Đã hoàn thiện** ring buffer 120 điểm & xác minh chuyển màn hình. |
+| Settings | Kiểm tra nhập 0000–9999, T1 < T2 và thao tác lưu/hủy. | Huy, Nam | **Đã hoàn thiện & xác minh trên kit** (cảm ứng, xác thực RFID, lưu ngưỡng `T1=800`). |
+| Cảnh báo | Thống nhất điều kiện biên T2, xác minh hai LED hoạt động trong mọi màn hình. | Nam | **Đã hoàn thiện** (`T2` thuộc `WARNING`, LED `PG13`/`PG14` chạy liên tục cả khi mở Settings). |
+| Kiểm thử | Build, nạp firmware và đánh giá trên phần cứng thật. | Cả nhóm | **Đã pass 100% `make test` và nạp chạy trên STM32F429I Discovery** (xem [docs/test_report.md](docs/test_report.md)); còn chạy soak test dài hạn. |
 
 Cột trạng thái mô tả tiến độ của dự án hiện tại.
 
@@ -230,21 +256,21 @@ Cột trạng thái mô tả tiến độ của dự án hiện tại.
 
 ## 9. Checklist nghiệm thu
 
-- [ ] ADC thu thập dữ liệu liên tục, DMA hoạt động đúng nếu sử dụng.
-- [ ] Hiển thị voltage và ppm ước lượng; phát hiện lỗi hoặc vượt dải.
-- [ ] RTC hiển thị ngày giờ chính xác, lỗi RTC không làm dừng đo.
-- [ ] Phân loại đúng 3 mức cảnh báo và các trường hợp biên.
-- [ ] Dashboard có thông tin và vạch ngưỡng cảnh báo.
-- [ ] Graph cập nhật dữ liệu và hai vạch ngưỡng.
-- [ ] Nhấn ngắn B1 chuyển giữa Dashboard và Graph.
-- [ ] Giữ B1 trong 3 giây mở Settings.
-- [ ] Thẻ được phân quyền mới thay đổi được cấu hình.
-- [ ] Nhập ngưỡng hợp lệ trong phạm vi 0000–9999.
-- [ ] LED PG13 và PG14 nhấp nháy khi vượt ngưỡng cảnh báo.
-- [ ] USART tiếp tục gửi dữ liệu khi chuyển màn hình và cài đặt.
-- [ ] Đánh giá độ trễ xử lý và độ ổn định khi chạy dài.
-- [ ] Build và nạp firmware thành công lên kit vật lý.
-- [ ] Hoàn thành báo cáo, slide và kịch bản demo.
+- [x] ADC thu thập dữ liệu liên tục, DMA hoạt động đúng (Circular 32 mẫu).
+- [x] Hiển thị voltage và ppm ước lượng; phát hiện lỗi cảm biến (`SENSOR ERR`) hoặc vượt dải (`>9999`).
+- [x] RTC hiển thị ngày giờ từ DS1307, lỗi RTC (`RTC ERR`) không làm dừng đo gas.
+- [x] Phân loại đúng 3 mức cảnh báo và các trường hợp biên (`999 / 1000 / 2000 / 2001`, `over_range`).
+- [x] Dashboard có đầy đủ thông tin, màu cảnh báo và vạch ngưỡng `T1`, `T2`.
+- [x] Graph cập nhật dữ liệu, giữ lịch sử 120 điểm và hiển thị hai vạch ngưỡng.
+- [x] Nhấn ngắn B1 chuyển qua lại giữa Dashboard và Graph.
+- [x] Giữ B1 trong 3 giây mở Settings.
+- [x] Thẻ được phân quyền (`B3:C0:8F:34`) mới thay đổi được cấu hình ngưỡng.
+- [x] Nhập ngưỡng hợp lệ trong phạm vi `0000–9999` (`T1 < T2`) bằng bàn phím cảm ứng.
+- [x] LED `PG13` và `PG14` nhấp nháy đúng chu kỳ khi vượt ngưỡng cảnh báo.
+- [x] USART1 DMA tiếp tục gửi dữ liệu khi chuyển màn hình và khi đang cài đặt.
+- [x] Build và nạp firmware thành công lên kit vật lý STM32F429I Discovery.
+- [ ] Hiệu chuẩn `MQ6_R0` theo điện trở thực tế và đánh giá độ ổn định khi chạy dài (soak test 30–60 phút).
+- [ ] Hoàn thiện báo cáo, slide và diễn tập demo bảo vệ.
 
 ## 10. Hướng mở rộng
 

@@ -43,6 +43,7 @@ Mục tiêu là nạp firmware lên kit, mở Dashboard và nhận dữ liệu q
 ### GPIO
 
 - [ ] Chọn từng chân trên sơ đồ rồi vào **System Core → GPIO** để đặt đúng User Label. Backend dùng các nhãn này để truy cập chân.
+- [ ] **Lưu ý quan trọng (tránh xung đột `PE2–PE5`):** Mẫu bo mạch STM32F429I Discovery của TouchGFX mặc định gán các chân debug `VSYNC_FREQ` (`PE2`), `RENDER_TIME` (`PE3`), `FRAME_RATE` (`PE4`), `MCU_ACTIVE` (`PE5`). Cần **gỡ bỏ 4 nhãn debug này** khỏi `main.h` và `MX_GPIO_Init()` để `TouchGFXGPIO.cpp` không ghi đè lên bus `SPI4` (`PE2/PE5/PE6`) và `RC522_RST`/`RC522_CS` (`PE3/PE4`).
 
 | Chân | User Label | Chế độ | Mức ban đầu | Pull |
 |---|---|---|---|---|
@@ -88,11 +89,14 @@ AppBackend_Init();
 /* USER CODE END 2 */
 ```
 
-- [ ] Trong `USER CODE BEGIN 3` bên trong vòng `while (1)`, thêm dòng sau. Giữ một lời gọi `MX_TouchGFX_Process()` trong vòng lặp. Backend đã tự khởi động ADC DMA.
+- [ ] **Trường hợp No OS (bare-metal):** Trong `USER CODE BEGIN 3` bên trong vòng `while (1)`, giữ một lời gọi `MX_TouchGFX_Process()` và thêm:
 
 ```c
 AppBackend_Tick(HAL_GetTick());
 ```
+
+- [ ] **Trường hợp FreeRTOS (mặc định của mẫu STM32F429I Discovery):** Vì `osKernelStart()` không bao giờ quay về `while (1)` và cảm ứng STMPE811 dùng chung bus `I2C3` với DS1307, nên gọi `AppBackend_Tick(HAL_GetTick())` ngay đầu `Model::tick()` (trong `TouchGFX/gui/src/model/Model.cpp`, trước `AppBackend_GetSnapshot(&snapshot)`) để toàn bộ truy cập `I2C3` và `AppSnapshot_t` chạy tuần tự trên cùng `GUI_Task`, tránh xung đột luồng.
+- [ ] **Khuyến nghị ổn định bus `I2C3`:** Giữ bản vá kiểm tra `TsDrv != 0` và retry `ReadID` trong [STM32TouchController.cpp](../TouchGFX/target/STM32TouchController.cpp); có thể gọi thêm chu trình nhả bus `I2C3` (16 xung `SCL` + `STOP` trên `PA8`/`PC9`) trước `MX_I2C3_Init()` để tránh kẹt `SDA` sau reset mềm.
 
 ## 5. Build, nạp và kiểm tra
 

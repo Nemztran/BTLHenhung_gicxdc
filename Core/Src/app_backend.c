@@ -30,10 +30,10 @@ extern UART_HandleTypeDef huart1;
 #define UART_BUFFER_SIZE           192U
 
 /*
- * Bảng UID thẻ được cấp quyền mặc định (thay bằng UID thẻ thật do Kiên đọc từ RC522).
+ * Danh sách UID thẻ RFID được cấp quyền chỉnh ngưỡng (tối đa APP_RFID_MAX_ALLOWED_CARDS = 8 thẻ).
+ * Có thể bổ sung thêm thẻ mới tại đây hoặc cập nhật động qua AppBackend_SetAllowedUids().
  */
 static const AppRfidUid_t DEFAULT_ALLOWED_UIDS[] = {
-    { .uid = { 0xDE, 0xAD, 0xBE, 0xEF }, .size = 4U },
     { .uid = { 0xB3, 0xC0, 0x8F, 0x34 }, .size = 4U }
 };
 

@@ -21,7 +21,7 @@ Mục tiêu của nhóm là thiết kế nguyên mẫu có khả năng đo liên
 | `src/mq6/` | Module thu mẫu ADC1 + DMA (`mq6_adc`) và xử lý tín hiệu/quy đổi ppm MQ-6 (`mq6`) — xem [src/mq6/README.md](src/mq6/README.md) |
 | `TouchGFX/` | Thiết kế giao diện [GasMonitorF429.touchgfx](TouchGFX/GasMonitorF429.touchgfx) (TouchGFX 4.25.0) và mã nguồn MVP (`Model`, `DashboardScreen`, `GraphScreen`, `SettingsScreen`) |
 | `tests/`, [Makefile](Makefile) | Bộ kiểm thử đơn vị & tích hợp trên host (`make test`, pass 100% với `-Wall -Wextra -Werror`) |
-| [docs/architecture.md](docs/architecture.md) | Đặc tả kiến trúc 4 lớp, quy ước biên cảnh báo, định dạng gói tin UART và timing budget |
+| [docs/architecture.md](docs/architecture.md), `docs/images/` | Đặc tả kiến trúc 4 lớp, quy ước biên cảnh báo, timing budget và 3 sơ đồ trực quan (kiến trúc, luồng chạy, luồng dữ liệu) |
 | [docs/kien-phan-cung-va-ngoai-vi.md](docs/kien-phan-cung-va-ngoai-vi.md) | BOM, sơ đồ chân, mạch chia áp MQ-6, lưu ý pull-up DS1307 và hướng dẫn lắp mạch |
 | [docs/project_setup.md](docs/project_setup.md) | Checklist tạo project TouchGFX/CubeMX, cấu hình ngoại vi, build và nạp lên kit STM32F429I Discovery |
 | [docs/test_report.md](docs/test_report.md) | Kết quả `make test`, thông số build/nạp trên kit thật, bảng kịch bản kiểm thử và kịch bản demo |
@@ -68,6 +68,8 @@ Các mức trên phục vụ thuật toán và demo, không phải ngưỡng an 
 
 ## 3. Kiến trúc hệ thống
 
+![Sơ đồ kiến trúc hệ thống 4 lớp](docs/images/system-architecture.png)
+
 ```mermaid
 flowchart LR
     MQ[MQ-6] --> ADC[ADC / DMA]
@@ -101,6 +103,8 @@ Sơ đồ chân dưới đây đã được lắp đặt, kiểm tra xung đột
 | Điện trở & nguồn | Mạch chia áp, cấp nguồn | `18 kΩ` (`AO→PA5`), `10 kΩ` (`PA5→GND`), chung `GND` | Đảm bảo `V_PA5 ≤ 1.79 V < 3.3 V` ngay cả khi `V_MQ6 = 5.0 V` |
 
 ### 3.2. Luồng xử lý dữ liệu
+
+![Sơ đồ luồng dữ liệu và xử lý tín hiệu](docs/images/data-flow.png)
 
 ```text
 MQ-6 → Điện áp analog → Mạch chia áp → ADC1 + DMA (32 mẫu) → Lọc trung bình
@@ -157,7 +161,9 @@ Các tham số thực tế ($R_0 = 3665\ \Omega$, $M = -0.766$, $B = 1.319$, ng�
 | Graph | Đồ thị line của ppm theo thời gian, hai đường ngưỡng và trạng thái cảnh báo. |
 | Settings | Xác thực RFID, bàn phím số 0–9, xóa, lưu và thoát; kiểm tra tính hợp lệ của ngưỡng. |
 
-### 3.5. Chu kỳ lập lịch thời gian thực trong hệ thống
+### 3.5. Luồng chạy & Chu kỳ lập lịch thời gian thực trong hệ thống
+
+![Sơ đồ luồng chạy hệ thống và bộ lập lịch non-blocking](docs/images/execution-flow.png)
 
 Toàn bộ các tác vụ nền được điều phối **non-blocking** bên trong `AppBackend_Tick(HAL_GetTick())` (gọi mỗi khung hình từ `Model::tick()` trong `GUI_Task`), sử dụng phép trừ không dấu `(uint32_t)(now_ms - last_tick) >= period` để tự chống tràn bộ đếm 32-bit và **không sử dụng `HAL_Delay()`**:
 

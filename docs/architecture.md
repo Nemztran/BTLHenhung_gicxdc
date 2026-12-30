@@ -4,7 +4,13 @@ Tài liệu chốt kiến trúc (Task 1) cho đề tài **Hệ thống giám sá
 
 ## 1. Mô hình thực thi & phân lớp
 
-Hệ thống sử dụng mô hình **bare-metal non-blocking cooperative loop** (giống repository tham khảo `HeNhungIT4210_L5` nhưng loại bỏ hoàn toàn các lệnh blocking trong vòng lặp chính):
+![Sơ đồ kiến trúc hệ thống 4 lớp](images/system-architecture.png)
+
+![Sơ đồ luồng chạy hệ thống](images/execution-flow.png)
+
+![Sơ đồ luồng dữ liệu MQ-6](images/data-flow.png)
+
+Hệ thống chạy bộ lập lịch **non-blocking cooperative scheduler** (`AppBackend_Tick(HAL_GetTick())`) bên trong `Model::tick()` của `GUI_Task` (FreeRTOS + TouchGFX 60 Hz), loại bỏ hoàn toàn các lệnh blocking (`HAL_Delay`, `HAL_UART_Transmit`) trong vòng lặp chính và bảo đảm cảm ứng `STMPE811` với `DS1307` truy cập tuần tự trên bus `I2C3`:
 
 ```c
 AppBackend_Init();

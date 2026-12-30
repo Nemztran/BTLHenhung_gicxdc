@@ -12,6 +12,7 @@
 #define MQ6_R0           3665.0f
 #define MQ6_CURVE_M      (-0.766f)
 #define MQ6_CURVE_B      1.319f
+#define MQ6_V_LOW_ERR    0.15f
 #define MQ6_V_MARGIN     0.02f
 
 uint16_t MQ6_Average(const uint16_t *samples, uint32_t count)
@@ -65,7 +66,7 @@ void MQ6_Process(uint16_t adc_raw, MQ6_Result_t *result)
     result->valid = false;
     result->over_range = false;
 
-    if (sensor_voltage < MQ6_V_MARGIN) {
+    if (sensor_voltage < MQ6_V_LOW_ERR) {
         return;
     }
 

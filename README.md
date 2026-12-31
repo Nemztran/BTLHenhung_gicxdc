@@ -20,6 +20,7 @@ Mục tiêu của nhóm là thiết kế nguyên mẫu có khả năng đo liên
 | `Core/Inc/`, `Core/Src/` | Backend ứng dụng (`app_backend`), driver RTC (`ds1307`), RFID (`mfrc522`, `rfid_auth`), quét I2C & bring-up (`i2c_scanner`, `peripheral_test`) |
 | `src/mq6/` | Module thu mẫu ADC1 + DMA (`mq6_adc`) và xử lý tín hiệu/quy đổi ppm MQ-6 (`mq6`) — xem [src/mq6/README.md](src/mq6/README.md) |
 | `TouchGFX/` | Thiết kế giao diện [GasMonitorF429.touchgfx](TouchGFX/GasMonitorF429.touchgfx) (TouchGFX 4.25.0) và mã nguồn MVP (`Model`, `DashboardScreen`, `GraphScreen`, `SettingsScreen`) |
+| `firmware/` | **Project firmware STM32Cube + TouchGFX + FreeRTOS hoàn chỉnh để build & nạp trực tiếp lên kit** (`firmware/MyApplication/`) kèm bản nhị phân đã kiểm chứng [firmware/bin/target.elf](firmware/bin/target.elf) |
 | `tests/`, [Makefile](Makefile) | Bộ kiểm thử đơn vị & tích hợp trên host (`make test`, pass 100% với `-Wall -Wextra -Werror`) |
 | [docs/architecture.md](docs/architecture.md), `docs/images/` | Đặc tả kiến trúc 4 lớp, quy ước biên cảnh báo, timing budget và 3 sơ đồ trực quan (kiến trúc, luồng chạy, luồng dữ liệu) |
 | [docs/kien-phan-cung-va-ngoai-vi.md](docs/kien-phan-cung-va-ngoai-vi.md) | BOM, sơ đồ chân, mạch chia áp MQ-6, lưu ý pull-up DS1307 và hướng dẫn lắp mạch |

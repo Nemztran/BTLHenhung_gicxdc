@@ -4,7 +4,9 @@ Release/
 build/
 TouchGFX/build/
 TouchGFX/generated/
+!firmware/MyApplication/TouchGFX/generated/
 *.elf
+!firmware/bin/target.elf
 *.bin
 *.hex
 *.map

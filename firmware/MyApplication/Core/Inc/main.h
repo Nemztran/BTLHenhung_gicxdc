@@ -58,20 +58,21 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define RC522_RST_Pin GPIO_PIN_3
+#define RC522_RST_GPIO_Port GPIOE
+#define RC522_CS_Pin GPIO_PIN_4
+#define RC522_CS_GPIO_Port GPIOE
 #define SPI5_NCS_Pin GPIO_PIN_1
 #define SPI5_NCS_GPIO_Port GPIOC
+#define B1_USER_Pin GPIO_PIN_0
+#define B1_USER_GPIO_Port GPIOA
+#define LED_GREEN_Pin GPIO_PIN_13
+#define LED_GREEN_GPIO_Port GPIOG
+#define LED_RED_Pin GPIO_PIN_14
+#define LED_RED_GPIO_Port GPIOG
 
 /* USER CODE BEGIN Private defines */
-#define B1_USER_Pin         GPIO_PIN_0
-#define B1_USER_GPIO_Port   GPIOA
-#define RC522_RST_Pin       GPIO_PIN_3
-#define RC522_RST_GPIO_Port GPIOE
-#define RC522_CS_Pin        GPIO_PIN_4
-#define RC522_CS_GPIO_Port  GPIOE
-#define LED_GREEN_Pin       GPIO_PIN_13
-#define LED_GREEN_GPIO_Port GPIOG
-#define LED_RED_Pin         GPIO_PIN_14
-#define LED_RED_GPIO_Port   GPIOG
+
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus
